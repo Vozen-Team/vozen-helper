@@ -44,7 +44,7 @@ reter com prazo e dar direitos**.
 
 | Local                            | Dado                                                 | Finalidade                                  | Base legal                  | Retenção                                                    |
 | -------------------------------- | ---------------------------------------------------- | ------------------------------------------- | --------------------------- | ----------------------------------------------------------- |
-| DM de boas-vindas                | menção do próprio membro + contagem no texto enviado | Acolher o membro novo (welcome + mini-tour) | Interesse legítimo          | **Não persistido** (enviado no join, sem registo de envios) |
+| DM de boas-vindas                | menção do próprio membro + contagem no texto enviado | Acolher o membro novo (welcome + mini-tour) | Interesse legítimo          | **Não persistido**; tem um botão para recusar (a recusa fica em `welcome_dm_optouts`) |
 | `api.log` (VPS)                  | user_id do dono nas linhas de auditoria de escrita   | Auditoria de alterações no painel           | Interesse legítimo          | **30 dias** (rotação a criar)                               |
 | Log do túnel (VPS)               | IPs de pedidos à API                                 | Diagnóstico do túnel Cloudflare             | Interesse legítimo          | **7 dias** / sem persistência                               |
 | Cookie `vh_session` (browser)    | id do dono, assinado HMAC                            | Sessão do painel                            | **Estritamente necessário** | 8 h (expira sozinho)                                        |
@@ -75,7 +75,8 @@ a marca.
 - níveis e eventos de XP;
 - sessão de voz aberta;
 - aniversário;
-- tags e sugestões que criou.
+- tags e sugestões que criou;
+- a escolha de aparecer nos rankings (volta a ficar escondido se reentrar).
 
 As conquistas ficam (decisão do dono a 26/11). A economia tem regra própria (ver "Economia de quem sai").
 
@@ -110,10 +111,36 @@ Corre de hora a hora no gateway do Helper. Apaga:
 | `welcome_delivery_claims` | 24 horas |
 | `achievement_links` expirados | 24 horas depois de expirar |
 | Sessões do painel e estados OAuth | 24 horas depois de expirar |
+| Todos os dados de um servidor de onde o Helper saiu (`guild_departures`) | 30 dias depois da saída, só depois de o Discord confirmar que o bot já não está lá |
+| `provider_events` (só o id de cada webhook do Stripe, para não repetir) | 30 dias |
 | `notes` (tabela antiga do Node) | 2 anos |
 | `sticky_roles` (tabela antiga do Node) | 1 ano |
 
 `invite_attributions` não tem prazo: apaga-se com `/privacidade apagar` ou com o servidor.
+
+### Saída do Helper de um servidor (desde 2026-12)
+
+- Quando o Helper é removido de um servidor, `guild_departures` guarda o id do servidor e a hora. Se o Helper voltar
+  antes de 30 dias, a marca sai e nada se apaga.
+- No arranque, os servidores onde o Helper já não está e que ainda têm dados ganham uma marca com a data desse
+  arranque (o prazo de 30 dias começa aí; nada se apaga no arranque).
+- De hora a hora, para cada marca com mais de 30 dias, o Helper pergunta ao Discord se ainda está no servidor:
+  403/404 apaga tudo (`purge_guild`), 200 cancela a marca, outro erro tenta na hora seguinte.
+- `purge_guild` não deixa nenhuma linha com esse `guild_id` (teste `purge_guild_leaves_no_row_in_any_guild_table...`),
+  exceto as sessões do painel, que expiram em 8 horas.
+
+### Escolhas do membro (desde 2026-12)
+
+| Tabela | Dados | Finalidade | Base legal | Retenção |
+|---|---|---|---|---|
+| `leaderboard_consents` | servidor, user_id, visível sim/não, data | Rankings e cartões de nível só mostram quem escolheu aparecer | Consentimento | Até mudar a escolha, sair do servidor, `/privacidade apagar` ou apagar o servidor |
+| `welcome_dm_optouts` | user_id, data | Não enviar DMs de boas-vindas a quem recusou (todos os servidores) | Interesse legítimo (respeitar a recusa) | Até o membro voltar a aceitar (`/privacy welcome-dms receive: True`); fica depois de `/privacidade apagar` e de apagar um servidor, porque é a própria recusa |
+| `starboard_exclusions` | servidor, id da mensagem, user_id do autor, data | Não voltar a publicar no starboard uma mensagem que o autor retirou | Interesse legítimo (respeitar o pedido) | Até apagar o servidor; fica depois de `/privacidade apagar` |
+
+- As escolhas antigas `community.leaderboard.optout.<id>` = `false` (o membro pediu para aparecer) passam a
+  `visível`; as restantes ficam escondidas. As chaves antigas são apagadas.
+- `provider_events` guardava o corpo inteiro dos eventos do Stripe, com email, nome e morada do cliente. Agora guarda
+  `{}`; as linhas antigas são limpas no arranque.
 
 ## Conclusões que alimentam as fases seguintes
 
