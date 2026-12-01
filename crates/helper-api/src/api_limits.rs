@@ -1,16 +1,21 @@
-//! Request budgets for the dashboard API, per signed-in session and per
-//! client address, so one session or address cannot spend the bot token's
+//! Request budgets for the dashboard API, per signed-in Discord user and per
+//! client address, so one user or address cannot spend the bot token's
 //! Discord rate limits for every server.
 //!
 //! - Every request costs 1 from the general budget.
-//! - Requests that make the API call Discord cost from a smaller budget:
-//!   writes (POST/PUT/PATCH/DELETE) cost 1, and the leaderboard, which looks
-//!   up to 100 member names, costs 10.
+//! - A smaller budget counts Discord work: writes (POST/PUT/PATCH/DELETE)
+//!   cost 1, `/api/guilds` costs 1, and the reads that look up member names
+//!   (leaderboard, shop orders, activity feed: up to 100 lookups) cost 10.
+//!   Other reads cost 0 there; they reach Discord only through the cached
+//!   server-access check.
+//! - The user is the signed session's Discord user (switching server issues a
+//!   new session, so the session id would reset the budget).
 //! - Health checks and signed provider callbacks (Stripe, Twitch) are not
 //!   counted; OAuth has its own limits (`oauth_limits.rs`).
 //! - The address is `cf-connecting-ip`, which Caddy sets only after checking
-//!   the Cloudflare peer. Without it only the session budget applies, so a
-//!   proxy that drops the header cannot throttle every user at once.
+//!   the Cloudflare peer. Signed-in requests without it are limited per user
+//!   only, so a proxy that drops the header cannot throttle everyone at
+//!   once; requests with neither share one budget.
 use super::*;
 use axum::{extract::Request, middleware::Next};
 use std::{collections::HashMap, net::IpAddr, sync::Mutex, time::Instant};
@@ -47,8 +52,14 @@ pub(super) enum Verdict {
 
 /// Discord work a request triggers, in budget units.
 fn discord_cost(method: &http::Method, path: &str) -> u32 {
-    if path == "/api/leaderboard" {
+    if matches!(
+        path,
+        "/api/leaderboard" | "/api/economy/shop" | "/api/activity/feed"
+    ) {
         return 10;
+    }
+    if path == "/api/guilds" {
+        return 1;
     }
     match *method {
         http::Method::GET | http::Method::HEAD | http::Method::OPTIONS => 0,
@@ -83,6 +94,8 @@ impl ApiLimits {
             return Verdict::Allowed;
         }
         let discord = discord_cost(method, path);
+        // Neither a signed user nor a trusted address: one shared budget.
+        let address = address.or_else(|| session.is_none().then_some(IpAddr::from([0, 0, 0, 0])));
         let mut window = self
             .0
             .lock()
@@ -162,7 +175,7 @@ pub(super) async fn enforce(
     // budget and is rejected later by the handler anyway.
     let session = session_token(headers)
         .and_then(|token| verify_session(token, &state.session_secret))
-        .map(|claims| claims.session_id.to_string());
+        .map(|claims| claims.user_id);
     let address = headers
         .get("cf-connecting-ip")
         .and_then(|value| value.to_str().ok())
@@ -279,6 +292,49 @@ mod tests {
                 "/api/me",
                 now
             ),
+            Verdict::Allowed
+        );
+    }
+
+    #[test]
+    fn member_name_lookups_cost_more_and_anonymous_requests_share_a_budget() {
+        let limits = ApiLimits::default();
+        let now = Instant::now();
+        for _ in 0..SESSION_DISCORD / 10 {
+            assert_eq!(
+                limits.check_at(
+                    Some("u"),
+                    None,
+                    &http::Method::GET,
+                    "/api/activity/feed",
+                    now
+                ),
+                Verdict::Allowed
+            );
+        }
+        assert!(matches!(
+            limits.check_at(
+                Some("u"),
+                None,
+                &http::Method::GET,
+                "/api/economy/shop",
+                now
+            ),
+            Verdict::Limited { .. }
+        ));
+        for _ in 0..ADDRESS_REQUESTS {
+            assert_eq!(
+                limits.check_at(None, None, &http::Method::GET, "/api/me", now),
+                Verdict::Allowed
+            );
+        }
+        assert!(matches!(
+            limits.check_at(None, None, &http::Method::GET, "/api/me", now),
+            Verdict::Limited { .. }
+        ));
+        // A signed-in user without an address is not in the shared budget.
+        assert_eq!(
+            limits.check_at(Some("v"), None, &http::Method::GET, "/api/me", now),
             Verdict::Allowed
         );
     }

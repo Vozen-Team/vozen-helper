@@ -137,8 +137,8 @@ Corre de hora a hora no gateway do Helper. Apaga:
 | `welcome_dm_optouts` | user_id, data | Não enviar DMs de boas-vindas a quem recusou (todos os servidores) | Interesse legítimo (respeitar a recusa) | Até o membro voltar a aceitar (`/privacy welcome-dms receive: True`); fica depois de `/privacidade apagar` e de apagar um servidor, porque é a própria recusa |
 | `starboard_exclusions` | servidor, id da mensagem, user_id do autor, data | Não voltar a publicar no starboard uma mensagem que o autor retirou | Interesse legítimo (respeitar o pedido) | Até apagar o servidor; fica depois de `/privacidade apagar` |
 
-- As escolhas antigas `community.leaderboard.optout.<id>` = `false` (o membro pediu para aparecer) passam a
-  `visível`; as restantes ficam escondidas. As chaves antigas são apagadas.
+- As chaves antigas `community.leaderboard.optout.<id>` não contam como consentimento (cobriam só o ranking de XP):
+  todos começam escondidos e as chaves são apagadas em cada arranque.
 - `provider_events` guardava o corpo inteiro dos eventos do Stripe, com email, nome e morada do cliente. Agora guarda
   `{}`; as linhas antigas são limpas no arranque.
 

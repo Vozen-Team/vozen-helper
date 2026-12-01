@@ -7361,9 +7361,10 @@ impl Handler {
                     10,
                 )
                 .clamp(1, 100) as u32;
-                // Read a bounded superset before applying member opt-outs so
-                // hidden rows do not make the configured limit appear empty.
-                let rows = self.store.top_levels(&guild_text, 100)?;
+                // Opt-in: only members who chose to appear, selected in SQL so
+                // hidden members never push a visible one out of the list.
+                let rows = self.store.visible_top_levels(&guild_text, 100)?;
+                let any_rows = !self.store.top_levels(&guild_text, 1)?.is_empty();
                 let public = setting_bool(
                     &self.store,
                     &guild_text,
@@ -7374,15 +7375,10 @@ impl Handler {
                     "maxEntries": max_entries,
                     "public": public,
                 }));
-                let any_rows = !rows.is_empty();
-                // Opt-in: only members who chose to appear are listed.
-                let entries = rows.into_iter().map(|row| {
-                    let opted_out = !member_privacy::visible(&self.store, &guild_text, &row.user_id);
-                    LeaderboardEntry {
-                        user_id: row.user_id,
-                        xp: row.xp,
-                        opted_out,
-                    }
+                let entries = rows.into_iter().map(|row| LeaderboardEntry {
+                    user_id: row.user_id,
+                    xp: row.xp,
+                    opted_out: false,
                 });
                 let decision = evaluate_leaderboard(&policy, entries);
                 if decision.entries.is_empty() && any_rows {
@@ -7864,14 +7860,9 @@ impl Handler {
                 }
                 let currency = setting_string(&self.store, &guild_text, "community.economy.currency_name")
                     .unwrap_or_else(|| private_replies::system_word("credits"));
-                let rows = self.store.economy_top(&guild_text, 100)?;
-                let any_rows = !rows.is_empty();
                 // Opt-in: only members who chose to appear are listed.
-                let rows = rows
-                    .into_iter()
-                    .filter(|(user_id, _)| member_privacy::visible(&self.store, &guild_text, user_id))
-                    .take(10)
-                    .collect::<Vec<_>>();
+                let rows = self.store.visible_economy_top(&guild_text, 10)?;
+                let any_rows = !self.store.economy_top(&guild_text, 1)?.is_empty();
                 if rows.is_empty() && any_rows {
                     return respond_raw(ctx, command, member_privacy::nobody_visible_text(&command.locale)).await;
                 } else if rows.is_empty() {

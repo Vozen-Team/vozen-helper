@@ -10778,22 +10778,17 @@ async fn leaderboard(
     let enabled = feature_enabled(&state, &claims.guild_id, "community.leaderboard");
     let mut entries = Vec::new();
     if enabled {
-        // Match the command's bounded input before applying privacy and ranking.
+        // Opt-in: the preview matches the public leaderboard, which lists
+        // only members who ran /leaderboard-privacy show: True.
         let rows = state
             .store
-            .top_levels(&claims.guild_id, 100)
+            .visible_top_levels(&claims.guild_id, 100)
             .map_err(|_| client_error(StatusCode::INTERNAL_SERVER_ERROR, "store_error"))?;
         for row in rows {
-            // Opt-in: the preview matches the public leaderboard, which lists
-            // only members who ran /leaderboard-privacy show: True.
-            let opted_out = !state
-                .store
-                .leaderboard_visible(&claims.guild_id, &row.user_id)
-                .map_err(|_| client_error(StatusCode::INTERNAL_SERVER_ERROR, "store_error"))?;
             entries.push(LeaderboardEntry {
                 user_id: row.user_id,
                 xp: row.xp,
-                opted_out,
+                opted_out: false,
             });
         }
     }

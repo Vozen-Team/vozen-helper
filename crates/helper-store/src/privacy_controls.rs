@@ -15,8 +15,6 @@ use super::*;
 /// Server data is erased this many days after the bot leaves (privacy policy).
 pub const GUILD_DEPARTURE_RETENTION_DAYS: i64 = 30;
 
-const OLD_OPTOUT_PREFIX: &str = "community.leaderboard.optout.";
-
 pub(super) fn migrate(conn: &Connection) -> Result<()> {
     conn.execute_batch(
         "CREATE TABLE IF NOT EXISTS guild_departures (guild_id TEXT PRIMARY KEY, left_at INTEGER NOT NULL);
@@ -25,20 +23,10 @@ pub(super) fn migrate(conn: &Connection) -> Result<()> {
          CREATE TABLE IF NOT EXISTS welcome_dm_optouts (user_id TEXT PRIMARY KEY, created_at INTEGER NOT NULL);
          CREATE TABLE IF NOT EXISTS starboard_exclusions (guild_id TEXT NOT NULL, original_message_id TEXT NOT NULL, author_id TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY(guild_id,original_message_id));",
     )?;
-    // The opt-out era stored one settings key per member. `false` was only
-    // ever written by a member running `/leaderboard-privacy` to become
-    // visible, so it is the one row that evidences a choice to appear.
-    let now = Utc::now().timestamp_millis();
-    conn.execute(
-        "INSERT OR IGNORE INTO leaderboard_consents(guild_id,user_id,visible,updated_at)
-         SELECT guild_id, substr(key, ?1), CASE WHEN value='false' THEN 1 ELSE 0 END, ?2
-         FROM settings WHERE key LIKE 'community.leaderboard.optout.%' AND length(key) > ?3",
-        params![
-            OLD_OPTOUT_PREFIX.len() as i64 + 1,
-            now,
-            OLD_OPTOUT_PREFIX.len() as i64
-        ],
-    )?;
+    // The opt-out era stored one settings key per member. Opting in now
+    // covers more (economy ranking, rank cards), so no old key counts as
+    // consent: everyone starts hidden. The keys are dead and are removed on
+    // every start, so a later import of them has no effect either.
     conn.execute(
         "DELETE FROM settings WHERE key LIKE 'community.leaderboard.optout.%'",
         [],
@@ -134,6 +122,21 @@ impl Store {
         Ok(rows)
     }
 
+    #[cfg(test)]
+    pub(crate) fn credit_economy_for_test(
+        &self,
+        guild_id: &str,
+        user_id: &str,
+        balance: i64,
+    ) -> Result<()> {
+        let conn = self.conn.lock().expect("store mutex poisoned");
+        conn.execute(
+            "INSERT INTO economy_accounts(guild_id,user_id,balance,created_at,updated_at) VALUES(?1,?2,?3,0,0)",
+            params![guild_id, user_id, balance],
+        )?;
+        Ok(())
+    }
+
     /// Stored body of a provider webhook (audits that nothing personal is kept).
     pub fn provider_event_payload(&self, provider: &str, event_id: &str) -> Result<Option<String>> {
         let conn = self.conn.lock().expect("store mutex poisoned");
@@ -175,6 +178,42 @@ impl Store {
             )
             .optional()?;
         Ok(visible.unwrap_or(false))
+    }
+
+    /// XP ranking of members who chose to appear, best first. Hidden members
+    /// are skipped in SQL, so they never push a visible member out.
+    pub fn visible_top_levels(&self, guild_id: &str, limit: u32) -> Result<Vec<LevelRecord>> {
+        let conn = self.conn.lock().expect("store mutex poisoned");
+        let mut stmt = conn.prepare(
+            "SELECT l.guild_id,l.user_id,l.xp FROM levels l
+             JOIN leaderboard_consents c ON c.guild_id=l.guild_id AND c.user_id=l.user_id AND c.visible=1
+             WHERE l.guild_id=?1 ORDER BY l.xp DESC,l.user_id ASC LIMIT ?2",
+        )?;
+        let rows = stmt.query_map(params![guild_id, i64::from(limit.min(100))], |row| {
+            Ok(LevelRecord {
+                guild_id: row.get(0)?,
+                user_id: row.get(1)?,
+                xp: row.get(2)?,
+            })
+        })?;
+        Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+    }
+
+    /// Balance ranking of members who chose to appear (departed members are
+    /// left out, as in `economy_top`).
+    pub fn visible_economy_top(&self, guild_id: &str, limit: u32) -> Result<Vec<(String, i64)>> {
+        let conn = self.conn.lock().expect("store mutex poisoned");
+        let mut stmt = conn.prepare(
+            "SELECT e.user_id,e.balance FROM economy_accounts e
+             JOIN leaderboard_consents c ON c.guild_id=e.guild_id AND c.user_id=e.user_id AND c.visible=1
+             WHERE e.guild_id=?1 AND e.balance>0
+               AND NOT EXISTS (SELECT 1 FROM member_departures d WHERE d.guild_id=e.guild_id AND d.user_id=e.user_id)
+             ORDER BY e.balance DESC,e.user_id ASC LIMIT ?2",
+        )?;
+        let rows = stmt.query_map(params![guild_id, i64::from(limit.clamp(1, 25))], |row| {
+            Ok((row.get(0)?, row.get(1)?))
+        })?;
+        Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
     }
 
     // ---- Welcome DMs -------------------------------------------------------
@@ -443,24 +482,53 @@ mod tests {
     }
 
     #[test]
-    fn old_opt_out_rows_migrate_and_only_an_explicit_visible_choice_counts() {
+    fn old_opt_out_keys_grant_nothing_and_are_removed_on_every_start() {
         let store = Store::open(":memory:").unwrap();
-        store
-            .set_setting("g", "community.leaderboard.optout.10", "false")
-            .unwrap();
-        store
-            .set_setting("g", "community.leaderboard.optout.20", "true")
-            .unwrap();
-        store.migrate().unwrap();
-        assert!(store.leaderboard_visible("g", "10").unwrap());
-        assert!(!store.leaderboard_visible("g", "20").unwrap());
-        assert!(!store.leaderboard_visible("g", "30").unwrap());
-        assert_eq!(
+        for value in ["false", "true"] {
             store
-                .get_setting("g", "community.leaderboard.optout.10")
-                .unwrap(),
-            None
+                .set_setting("g", &format!("community.leaderboard.optout.{value}"), value)
+                .unwrap();
+        }
+        store.migrate().unwrap();
+        assert!(!store.leaderboard_visible("g", "false").unwrap());
+        assert!(!store.leaderboard_visible("g", "true").unwrap());
+        for value in ["false", "true"] {
+            assert_eq!(
+                store
+                    .get_setting("g", &format!("community.leaderboard.optout.{value}"))
+                    .unwrap(),
+                None
+            );
+        }
+    }
+
+    #[test]
+    fn rankings_select_visible_members_beyond_any_number_of_hidden_ones() {
+        let store = Store::open(":memory:").unwrap();
+        for index in 0..150 {
+            store
+                .add_xp("g", &format!("hidden-{index:03}"), 1_000 + index)
+                .unwrap();
+            store
+                .credit_economy_for_test("g", &format!("hidden-{index:03}"), 1_000 + index)
+                .unwrap();
+        }
+        store.add_xp("g", "shown", 5).unwrap();
+        store.credit_economy_for_test("g", "shown", 5).unwrap();
+        store
+            .set_leaderboard_visibility("g", "shown", true, 1)
+            .unwrap();
+        store
+            .set_leaderboard_visibility("g", "hidden-149", false, 1)
+            .unwrap();
+        let levels = store.visible_top_levels("g", 100).unwrap();
+        assert_eq!(levels.len(), 1);
+        assert_eq!(levels[0].user_id, "shown");
+        assert_eq!(
+            store.visible_economy_top("g", 10).unwrap(),
+            vec![("shown".to_string(), 5)]
         );
+        assert!(store.visible_top_levels("other", 100).unwrap().is_empty());
     }
 
     #[test]
