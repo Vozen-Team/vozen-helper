@@ -13,6 +13,8 @@ mod discord_channel_tests;
 mod discord_context;
 mod discord_read;
 mod economy_shop;
+#[cfg(test)]
+mod legal_tests;
 mod oauth_limits;
 mod reminders;
 #[cfg(test)]
@@ -4435,9 +4437,12 @@ async fn stripe_webhook(
             "invalid_stripe_event_id",
         ));
     }
+    // Only the event id is kept, to drop Stripe's retries. The event body
+    // carries the customer's email, name and address, which the Helper does
+    // not need: the role job below uses only the checkout metadata.
     if !state
         .store
-        .record_provider_event("stripe", event_id, &String::from_utf8_lossy(&body))
+        .record_provider_event("stripe", event_id, "{}")
         .map_err(|_| client_error(StatusCode::INTERNAL_SERVER_ERROR, "store_error"))?
     {
         return Ok(Json(serde_json::json!({"received":true,"duplicate":true})));
