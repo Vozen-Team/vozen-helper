@@ -38,9 +38,9 @@ use serenity::{
         CommandInteraction, Context, CreateActionRow, CreateAllowedMentions, CreateAttachment,
         CreateButton, CreateChannel, CreateCommand, CreateCommandOption, CreateEmbed,
         CreateEmbedFooter, CreateInteractionResponse, CreateInteractionResponseMessage,
-        CreateMessage, EditChannel, EditInteractionResponse, EditMessage, EventHandler,
-        GatewayIntents, Guild, Interaction, MessageId, MessageUpdateEvent, PermissionOverwrite,
-        PermissionOverwriteType, Permissions, ReactionType, Ready, RoleId, UnavailableGuild,
+        CreateMessage, EditChannel, EditInteractionResponse, EventHandler, GatewayIntents, Guild,
+        Interaction, MessageId, MessageUpdateEvent, PermissionOverwrite, PermissionOverwriteType,
+        Permissions, ReactionType, Ready, RoleId, UnavailableGuild,
     },
     async_trait,
 };
@@ -68,6 +68,7 @@ pub mod poll_card;
 mod poll_display;
 mod private_replies;
 mod rank_card;
+mod safe_send;
 mod shop_i18n;
 mod shop_notice;
 pub mod starboard_card;
@@ -2001,12 +2002,12 @@ impl EventHandler for Handler {
                 && let Ok(log_channel) = raw_channel.parse::<u64>()
             {
                 let _ = ChannelId::new(log_channel)
-                    .say(
+                    .send_message(
                         &ctx.http,
-                        format!(
+                        safe_send::text_message(format!(
                             "Audit: <@{}> voice state changed from {from} to {to}.",
                             user_text
-                        ),
+                        )),
                     )
                     .await;
             }
@@ -2392,9 +2393,12 @@ impl EventHandler for Handler {
             && let Ok(log_channel) = raw_channel.parse::<u64>()
         {
             let _ = ChannelId::new(log_channel)
-                .say(
+                .send_message(
                     &ctx.http,
-                    format!("Audit: <@{}> joined the server.", new_member.user.id),
+                    safe_send::text_message(format!(
+                        "Audit: <@{}> joined the server.",
+                        new_member.user.id
+                    )),
                 )
                 .await;
         }
@@ -2599,17 +2603,16 @@ impl EventHandler for Handler {
                     .and_then(|guild| guild.system_channel_id);
                 if let Some(channel_id) = alert_channel.or(fallback_channel) {
                     let _ = channel_id
-                        .say(
+                        .send_message(
                             &ctx.http,
-                            format!(
+                            safe_send::text_message(format!(
                                 "⚠️ Possible raid detected: {threshold} joins in {window_seconds}s. {} Review the recent cases.",
                                 if shadow_mode {
                                     "Shadow mode is active; no automatic containment was applied."
                                 } else {
                                     "The join gate was enabled."
                                 }
-                            ),
-                        )
+                            )))
                         .await;
                 }
             }
@@ -2725,12 +2728,12 @@ impl EventHandler for Handler {
                     .and_then(|guild| guild.system_channel_id);
                 if let Some(channel_id) = log_channel.or(fallback_channel) {
                     let _ = channel_id
-                        .say(
+                        .send_message(
                             &ctx.http,
-                            format!(
+                            safe_send::text_message(format!(
                                 "⚠️ <@{}> needs verification: this account is too new.",
                                 new_member.user.id
-                            ),
+                            )),
                         )
                         .await;
                 }
@@ -2911,7 +2914,10 @@ impl EventHandler for Handler {
             && let Ok(log_channel) = raw_channel.parse::<u64>()
         {
             let _ = ChannelId::new(log_channel)
-                .say(&ctx.http, format!("Audit: <@{}> left the server.", user.id))
+                .send_message(
+                    &ctx.http,
+                    safe_send::text_message(format!("Audit: <@{}> left the server.", user.id)),
+                )
                 .await;
         }
         let (welcome_enabled, welcome) = self
@@ -3158,12 +3164,11 @@ impl EventHandler for Handler {
             );
             if let Some(channel_id) = audit_alert_channel {
                 let _ = channel_id
-                    .say(
+                    .send_message(
                         &ctx.http,
-                        format!(
+                        safe_send::text_message(format!(
                             "🚨 Possible nuke attack: <@{executor}> performed {threshold} destructive actions in {window_seconds}s. Shadow mode is active; no automatic containment was applied."
-                        ),
-                    )
+                        )))
                     .await;
             }
             return;
@@ -3201,9 +3206,9 @@ impl EventHandler for Handler {
         );
         if let Some(channel_id) = audit_alert_channel {
             let _ = channel_id
-                .say(
+                .send_message(
                     &ctx.http,
-                    if contained {
+                    safe_send::text_message(if contained {
                         format!(
                             "🚨 Possible nuke attack: <@{executor}> performed {threshold} destructive actions in {window_seconds}s. The join gate was enabled for {} minutes and will then restore its earlier state; review the Audit Log before removing roles.",
                             audit_decision.incident_minutes
@@ -3212,8 +3217,7 @@ impl EventHandler for Handler {
                         format!(
                             "🚨 Possible nuke attack: <@{executor}> performed {threshold} destructive actions in {window_seconds}s. The Helper could not arm temporary containment; review the Audit Log immediately."
                         )
-                    },
-                )
+                    }))
                 .await;
         }
     }
@@ -3445,12 +3449,12 @@ impl EventHandler for Handler {
                 && let Ok(log_channel) = raw_channel.parse::<u64>()
             {
                 let _ = ChannelId::new(log_channel)
-                    .say(
+                    .send_message(
                         &ctx.http,
-                        format!(
+                        safe_send::text_message(format!(
                             "Audit: message {} deleted from <#{}>. Content was not available.",
                             deleted_message_id, channel_id
-                        ),
+                        )),
                     )
                     .await;
             }
@@ -3510,13 +3514,13 @@ impl EventHandler for Handler {
                 && let Ok(log_channel) = raw_channel.parse::<u64>()
             {
                 let _ = ChannelId::new(log_channel)
-                    .say(
+                    .send_message(
                         &ctx.http,
-                        format!(
+                        safe_send::text_message(format!(
                             "Audit: {} messages deleted in <#{}>. Content was not available.",
                             deleted_message_ids.len(),
                             channel_id
-                        ),
+                        )),
                     )
                     .await;
             }
@@ -3704,9 +3708,11 @@ impl EventHandler for Handler {
             && let Ok(channel) = raw_channel.parse::<u64>()
         {
             let _ = ChannelId::new(channel)
-                .say(
+                .send_message(
                     &ctx.http,
-                    format!("Scam protection: <@{author_id}> — {reason} (edited message)"),
+                    safe_send::text_message(format!(
+                        "Scam protection: <@{author_id}> — {reason} (edited message)"
+                    )),
                 )
                 .await;
         }
@@ -3934,12 +3940,12 @@ impl EventHandler for Handler {
             let _ = self.store.clear_afk(&guild_text, &user_text);
             let _ = message
                 .channel_id
-                .say(
+                .send_message(
                     &ctx.http,
-                    format!(
+                    safe_send::text_message(format!(
                         "Welcome back, <@{}>. Your AFK status was removed.",
                         afk.user_id
-                    ),
+                    )),
                 )
                 .await;
         }
@@ -4133,13 +4139,13 @@ impl EventHandler for Handler {
                         && let Ok(channel) = raw_channel.parse::<u64>()
                     {
                         let _ = ChannelId::new(channel)
-                            .say(
+                            .send_message(
                                 &ctx.http,
-                                anti_spam_log_message(
+                                safe_send::text_message(anti_spam_log_message(
                                     &message.author.id.to_string(),
                                     &decision.matched,
                                     decision.should_act,
-                                ),
+                                )),
                             )
                             .await;
                     }
@@ -4197,13 +4203,12 @@ impl EventHandler for Handler {
                         if warning_targets.chat
                             && let Err(error) = message
                                 .channel_id
-                                .say(
+                                .send_message(
                                     &ctx.http,
-                                    format!(
+                                    safe_send::text_message(format!(
                                         "⚠️ <@{}>, please slow down. {explanation} The configured moderation action was applied.",
                                         message.author.id
-                                    ),
-                                )
+                                    )))
                                 .await
                         {
                             warn!(
@@ -4218,7 +4223,7 @@ impl EventHandler for Handler {
                                 .author
                                 .direct_message(
                                     &ctx.http,
-                                    CreateMessage::new().content(format!(
+                                    safe_send::text_message(format!(
                                         "⚠️ You received an anti-spam warning from Vozen Helper. {explanation} The configured moderation action was applied."
                                     )),
                                 )
@@ -4273,9 +4278,9 @@ impl EventHandler for Handler {
                     && let Ok(channel) = raw_channel.parse::<u64>()
                 {
                     let _ = ChannelId::new(channel)
-                        .say(
+                        .send_message(
                             &ctx.http,
-                            format!(
+                            safe_send::text_message(format!(
                                 "Scam protection: <@{}> — {} ({})",
                                 message.author.id,
                                 reason,
@@ -4284,7 +4289,7 @@ impl EventHandler for Handler {
                                 } else {
                                     "monitoring"
                                 }
-                            ),
+                            )),
                         )
                         .await;
                 }
@@ -4908,7 +4913,7 @@ async fn run_gas_tracker_worker(http: Arc<serenity::http::Http>, store: Store, g
                 .take(2_000)
                 .collect::<String>();
             if ChannelId::new(channel_id)
-                .say(&http, content)
+                .send_message(&http, safe_send::text_message(content))
                 .await
                 .is_err()
             {
@@ -5046,7 +5051,7 @@ async fn run_crypto_stats_worker(
                     .edit_message(
                         &http,
                         MessageId::new(message_id),
-                        EditMessage::new().content(content.clone()),
+                        safe_send::text_edit(content.clone()),
                     )
                     .await
                     .is_ok()
@@ -5054,7 +5059,10 @@ async fn run_crypto_stats_worker(
                 false
             };
             if !delivered {
-                match channel.say(&http, content).await {
+                match channel
+                    .send_message(&http, safe_send::text_message(content))
+                    .await
+                {
                     Ok(message) => {
                         let _ = store.set_setting(
                             &setting.guild_id,
@@ -6856,7 +6864,7 @@ impl Handler {
                                 channel.send_message(
                                     &ctx.http,
                                     CreateMessage::new()
-                                        .content(private_replies::text(&command.locale,"Here is your Vozen Helper data export."))
+                                        .content(private_replies::text(&command.locale,"Here is your Vozen Helper data export.")).allowed_mentions(CreateAllowedMentions::new())
                                         .add_file(CreateAttachment::bytes(bytes, "my-vozen-data.json")),
                                 ).await?;
                                 "Enviei os teus dados por mensagem privada.".to_string()
@@ -8401,6 +8409,7 @@ impl Handler {
                     &ctx.http,
                     serenity::all::CreateMessage::new()
                         .content("Click the button to receive the verified member role.")
+                        .allowed_mentions(CreateAllowedMentions::new())
                         .components(vec![CreateActionRow::Buttons(vec![
                             CreateButton::new(format!("verify:{guild_text}:{verified_role_id}"))
                                 .label("Verify")
@@ -10124,9 +10133,12 @@ impl Handler {
                 )? {
                     component
                         .channel_id
-                        .say(
+                        .send_message(
                             &ctx.http,
-                            format!("Ticket claimed by <@{}>.", component.user.id),
+                            safe_send::text_message(format!(
+                                "Ticket claimed by <@{}>.",
+                                component.user.id
+                            )),
                         )
                         .await?;
                     respond_component(ctx, component, "Ticket claimed.").await
@@ -10212,6 +10224,7 @@ impl Handler {
                         &ctx.http,
                         serenity::all::CreateMessage::new()
                             .content("Ticket reopened. The team can continue responding.")
+                            .allowed_mentions(CreateAllowedMentions::new())
                             .components(vec![CreateActionRow::Buttons(vec![
                                 CreateButton::new("ticket:claim")
                                     .label("Claim")
@@ -10297,6 +10310,7 @@ impl Handler {
                             &ctx.http,
                             serenity::all::CreateMessage::new()
                                 .content("Ticket closed. The history was preserved; the author or team can reopen it.")
+                                .allowed_mentions(CreateAllowedMentions::new())
                                 .components(vec![CreateActionRow::Buttons(vec![
                                     CreateButton::new("ticket:reopen")
                                         .label("Reopen")
@@ -13871,9 +13885,11 @@ async fn deliver_scheduled_action(
             && let Ok(channel) = raw_channel.parse::<u64>()
         {
             let _ = ChannelId::new(channel)
-                .say(
+                .send_message(
                     http,
-                    "⏱️ This ticket is waiting for a reply from the support team.",
+                    safe_send::text_message(
+                        "⏱️ This ticket is waiting for a reply from the support team.",
+                    ),
                 )
                 .await;
         }
