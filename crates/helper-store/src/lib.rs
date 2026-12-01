@@ -16,6 +16,9 @@ pub use activity_feed::ActivityFeedRecord;
 mod achievement_activity;
 pub use achievement_activity::AchievementProgress;
 
+mod privacy_controls;
+pub use privacy_controls::GUILD_DEPARTURE_RETENTION_DAYS;
+
 use anyhow::{Context, Result, anyhow, bail};
 use chrono::{DateTime, Duration, Utc};
 use helper_contracts::{
@@ -1140,6 +1143,7 @@ impl Store {
         conn.execute_batch("CREATE TABLE IF NOT EXISTS bluesky_subscriptions (id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id TEXT NOT NULL, source_handle TEXT NOT NULL, target_channel_id TEXT NOT NULL, message_template TEXT NOT NULL DEFAULT 'New post from {handle}: **{text}**\\n{url}', mention TEXT NOT NULL DEFAULT '', enabled INTEGER NOT NULL DEFAULT 1, interval_seconds INTEGER NOT NULL DEFAULT 300, last_post_uri TEXT, next_poll_at INTEGER NOT NULL, failure_count INTEGER NOT NULL DEFAULT 0, last_error TEXT, created_by TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, UNIQUE(guild_id,source_handle,target_channel_id)); CREATE INDEX IF NOT EXISTS idx_bluesky_due ON bluesky_subscriptions(enabled,next_poll_at); CREATE INDEX IF NOT EXISTS idx_bluesky_guild ON bluesky_subscriptions(guild_id,updated_at DESC); CREATE TABLE IF NOT EXISTS reddit_subscriptions (id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id TEXT NOT NULL, source_subreddit TEXT NOT NULL, target_channel_id TEXT NOT NULL, message_template TEXT NOT NULL DEFAULT 'New post in r/{subreddit}: **{title}**\\n{permalink}', mention TEXT NOT NULL DEFAULT '', enabled INTEGER NOT NULL DEFAULT 1, interval_seconds INTEGER NOT NULL DEFAULT 300, last_post_id TEXT, next_poll_at INTEGER NOT NULL, failure_count INTEGER NOT NULL DEFAULT 0, last_error TEXT, created_by TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, UNIQUE(guild_id,source_subreddit,target_channel_id)); CREATE INDEX IF NOT EXISTS idx_reddit_due ON reddit_subscriptions(enabled,next_poll_at); CREATE INDEX IF NOT EXISTS idx_reddit_guild ON reddit_subscriptions(guild_id,updated_at DESC); CREATE TABLE IF NOT EXISTS x_subscriptions (id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id TEXT NOT NULL, source_handle TEXT NOT NULL, target_channel_id TEXT NOT NULL, message_template TEXT NOT NULL DEFAULT 'New post from @{handle}: **{text}**\\n{url}', mention TEXT NOT NULL DEFAULT '', enabled INTEGER NOT NULL DEFAULT 1, interval_seconds INTEGER NOT NULL DEFAULT 900, last_post_id TEXT, next_poll_at INTEGER NOT NULL, failure_count INTEGER NOT NULL DEFAULT 0, last_error TEXT, created_by TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, UNIQUE(guild_id,source_handle,target_channel_id)); CREATE INDEX IF NOT EXISTS idx_x_due ON x_subscriptions(enabled,next_poll_at); CREATE INDEX IF NOT EXISTS idx_x_guild ON x_subscriptions(guild_id,updated_at DESC); CREATE TABLE IF NOT EXISTS tiktok_subscriptions (id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id TEXT NOT NULL, source_label TEXT NOT NULL, target_channel_id TEXT NOT NULL, message_template TEXT NOT NULL DEFAULT 'New TikTok video from {label}: **{title}**\\n{url}', mention TEXT NOT NULL DEFAULT '', enabled INTEGER NOT NULL DEFAULT 1, interval_seconds INTEGER NOT NULL DEFAULT 900, last_video_id TEXT, next_poll_at INTEGER NOT NULL, failure_count INTEGER NOT NULL DEFAULT 0, last_error TEXT, created_by TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, UNIQUE(guild_id,source_label,target_channel_id)); CREATE INDEX IF NOT EXISTS idx_tiktok_due ON tiktok_subscriptions(enabled,next_poll_at); CREATE INDEX IF NOT EXISTS idx_tiktok_guild ON tiktok_subscriptions(guild_id,updated_at DESC);")?;
         conn.execute_batch("CREATE TABLE IF NOT EXISTS tiktok_grants (guild_id TEXT PRIMARY KEY, open_id TEXT NOT NULL, display_name TEXT NOT NULL, access_token_sealed TEXT NOT NULL, refresh_token_sealed TEXT NOT NULL, scopes TEXT NOT NULL, access_expires_at INTEGER NOT NULL, refresh_expires_at INTEGER NOT NULL, updated_at INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS idx_tiktok_grants_expiry ON tiktok_grants(access_expires_at);")?;
         conn.execute_batch("CREATE TABLE IF NOT EXISTS instagram_subscriptions (id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id TEXT NOT NULL, source_label TEXT NOT NULL, target_channel_id TEXT NOT NULL, message_template TEXT NOT NULL DEFAULT 'New Instagram post from @{label}: **{caption}**\\n{url}', mention TEXT NOT NULL DEFAULT '', enabled INTEGER NOT NULL DEFAULT 1, interval_seconds INTEGER NOT NULL DEFAULT 900, last_media_id TEXT, next_poll_at INTEGER NOT NULL, failure_count INTEGER NOT NULL DEFAULT 0, last_error TEXT, created_by TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, UNIQUE(guild_id,source_label,target_channel_id)); CREATE INDEX IF NOT EXISTS idx_instagram_due ON instagram_subscriptions(enabled,next_poll_at); CREATE INDEX IF NOT EXISTS idx_instagram_guild ON instagram_subscriptions(guild_id,updated_at DESC); CREATE TABLE IF NOT EXISTS kick_subscriptions (id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id TEXT NOT NULL, source_handle TEXT NOT NULL, target_channel_id TEXT NOT NULL, message_template TEXT NOT NULL DEFAULT '{handle} is live!\\n{url}', mention TEXT NOT NULL DEFAULT '', enabled INTEGER NOT NULL DEFAULT 1, interval_seconds INTEGER NOT NULL DEFAULT 300, last_stream_id TEXT, next_poll_at INTEGER NOT NULL, failure_count INTEGER NOT NULL DEFAULT 0, last_error TEXT, created_by TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, UNIQUE(guild_id,source_handle,target_channel_id)); CREATE INDEX IF NOT EXISTS idx_kick_due ON kick_subscriptions(enabled,next_poll_at); CREATE INDEX IF NOT EXISTS idx_kick_guild ON kick_subscriptions(guild_id,updated_at DESC);")?;
+        privacy_controls::migrate(&conn)?;
         let tx = conn.unchecked_transaction()?;
         growth_lifecycle::backfill_growth_retention(&tx)?;
         tx.commit()?;
@@ -1730,6 +1734,10 @@ impl Store {
             (
                 "suggestions",
                 "DELETE FROM suggestions WHERE guild_id=?2 AND author_id=?1",
+            ),
+            (
+                "leaderboard_consents",
+                "DELETE FROM leaderboard_consents WHERE guild_id=?2 AND user_id=?1",
             ),
         ] {
             let count = tx.execute(statement, params![user_id, guild_id])?;
@@ -4680,6 +4688,9 @@ impl Store {
              UNION ALL SELECT 'achievement_activity' AS kind, printf('%s: %d', kind, value), 0 FROM achievement_activity WHERE guild_id=?1 AND user_id=?2
              UNION ALL SELECT 'achievement' AS kind, achievement_key, unlocked_at FROM achievements WHERE guild_id=?1 AND user_id=?2
              UNION ALL SELECT 'invite_attribution' AS kind, code, joined_at FROM invite_attributions WHERE guild_id=?1 AND user_id=?2
+             UNION ALL SELECT 'leaderboard_visibility' AS kind, CASE WHEN visible THEN 'visible' ELSE 'hidden' END, updated_at FROM leaderboard_consents WHERE guild_id=?1 AND user_id=?2
+             UNION ALL SELECT 'welcome_dm_refusal' AS kind, 'all servers', created_at FROM welcome_dm_optouts WHERE user_id=?2
+             UNION ALL SELECT 'starboard_removal' AS kind, original_message_id, created_at FROM starboard_exclusions WHERE guild_id=?1 AND author_id=?2
              ORDER BY kind",
         )?;
         for row in stmt.query_map(params![guild_id, user_id], |row| {
@@ -4849,6 +4860,10 @@ impl Store {
             (
                 "suggestions",
                 "DELETE FROM suggestions WHERE guild_id=?2 AND author_id=?1",
+            ),
+            (
+                "leaderboard_consents",
+                "DELETE FROM leaderboard_consents WHERE guild_id=?2 AND user_id=?1",
             ),
         ] {
             let count = tx.execute(statement, params![user_id, guild_id])?;
@@ -5363,6 +5378,9 @@ impl Store {
             "DELETE FROM instagram_subscriptions WHERE guild_id=?1",
             "DELETE FROM kick_subscriptions WHERE guild_id=?1",
             "DELETE FROM settings WHERE guild_id=?1",
+            "DELETE FROM leaderboard_consents WHERE guild_id=?1",
+            "DELETE FROM starboard_exclusions WHERE guild_id=?1",
+            "DELETE FROM guild_departures WHERE guild_id=?1",
         ] {
             tx.execute(statement, [guild_id])?;
         }
@@ -5460,6 +5478,15 @@ impl Store {
             "audit_events",
             tx.execute(
                 "DELETE FROM audit_events WHERE created_at < ?1",
+                [cutoff_30d],
+            )?,
+        );
+        // Webhook ids are only needed to drop provider retries (Stripe retries
+        // for up to 3 days).
+        remove(
+            "provider_events",
+            tx.execute(
+                "DELETE FROM provider_events WHERE received_at < ?1",
                 [cutoff_30d],
             )?,
         );

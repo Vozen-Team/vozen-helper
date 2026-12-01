@@ -61,6 +61,7 @@ mod economy_shop;
 pub mod giveaway_card;
 mod giveaway_display;
 mod guild_delivery;
+mod guild_retention;
 pub mod leaderboard_card;
 mod manual_moderation;
 pub mod poll_card;
@@ -417,6 +418,10 @@ struct Handler {
 #[async_trait]
 impl EventHandler for Handler {
     async fn guild_create(&self, ctx: Context, guild: Guild, _is_new: Option<bool>) {
+        // The bot is in this server again: cancel a pending 30-day erasure.
+        if let Err(error) = self.store.clear_guild_departure(&guild.id.to_string()) {
+            warn!(guild_id = %guild.id, %error, "could not cancel the server departure clock");
+        }
         self.temp_channels
             .seed(&ctx.http, &self.store, &guild)
             .await;
@@ -477,9 +482,17 @@ impl EventHandler for Handler {
         // Discord sends unavailable=true for a temporary outage. It is not a
         // bot removal and must never count as churn.
         if !incomplete.unavailable {
+            let now = Utc::now().timestamp_millis();
+            // Starts the 30-day clock before the server's data is erased.
+            if let Err(error) = self
+                .store
+                .record_guild_departure(&incomplete.id.to_string(), now)
+            {
+                warn!(guild_id = %incomplete.id, %error, "could not start the server departure clock");
+            }
             let _ = self
                 .store
-                .record_growth_departure(&incomplete.id.to_string(), Utc::now().timestamp_millis());
+                .record_growth_departure(&incomplete.id.to_string(), now);
             if self
                 .topgg_guilds
                 .as_ref()
@@ -494,6 +507,20 @@ impl EventHandler for Handler {
     async fn ready(&self, ctx: Context, ready: Ready) {
         self.bot_id.store(ready.user.id.get(), Ordering::Relaxed);
         info!(user = %ready.user.name, "helper gateway ready");
+        // Before any sweep: servers listed here are present (cancel their
+        // clocks); servers with data that are missing get a clock from now.
+        let present: Vec<String> = ready.guilds.iter().map(|g| g.id.to_string()).collect();
+        match self
+            .store
+            .reconcile_guild_departures(&present, Utc::now().timestamp_millis())
+        {
+            Ok(0) => {}
+            Ok(started) => info!(
+                started,
+                "started the 30-day clock for servers the bot is no longer in"
+            ),
+            Err(error) => warn!(%error, "could not reconcile server departures"),
+        }
         if let (Some(guilds), Some(trigger)) = (&self.topgg_guilds, &self.topgg_trigger) {
             guilds.set_ready(ready.guilds.iter().map(|guild| guild.id.get()));
             trigger.request_sync();
@@ -550,6 +577,15 @@ impl EventHandler for Handler {
                     if last_retention.is_none_or(|at| at.elapsed() >= Duration::from_secs(60 * 60))
                     {
                         run_retention_sweep(&store);
+                        let departed = guild_retention::purge_departed_guilds(
+                            &http,
+                            &store,
+                            chrono::Utc::now().timestamp_millis(),
+                        )
+                        .await;
+                        if departed.purged + departed.rejoined + departed.deferred > 0 {
+                            info!(?departed, "departed server sweep completed");
+                        }
                         last_retention = Some(Instant::now());
                     }
                     tokio::time::sleep(Duration::from_secs(1)).await;
@@ -14697,7 +14733,7 @@ mod tests {
     }
 
     /// Local stand-in for the Discord REST API; nothing leaves the machine.
-    async fn mock_discord_http(
+    pub(crate) async fn mock_discord_http(
         replies: Vec<(u16, serde_json::Value)>,
     ) -> (serenity::http::Http, tokio::task::JoinHandle<Vec<String>>) {
         use tokio::io::{AsyncReadExt, AsyncWriteExt};
