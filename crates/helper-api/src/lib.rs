@@ -7,6 +7,7 @@ use config_import::import_config;
 
 mod achievements;
 mod activity_feed;
+mod api_limits;
 mod bot_profile;
 #[cfg(test)]
 mod discord_channel_tests;
@@ -24,6 +25,7 @@ mod starboard_channel;
 mod ticket_panel;
 
 use anyhow::Result;
+pub use api_limits::ApiLimits;
 use axum::{
     Form, Json, Router,
     body::Bytes,
@@ -111,6 +113,7 @@ static NICKNAME_SAVE_LOCKS: GuildLocks = GuildLocks::new();
 pub struct ApiState {
     pub store: Store,
     pub oauth_limits: Arc<OAuthLimits>,
+    pub api_limits: Arc<ApiLimits>,
     pub guild_authorization: Arc<GuildAuthorization>,
     pub discord_token: String,
     pub session_secret: String,
@@ -146,6 +149,7 @@ pub struct Health {
 
 pub fn router(state: ApiState) -> Router {
     let allowed_origin = state.allowed_origin.clone();
+    let state = Arc::new(state);
     let router = Router::new()
         .route("/api/economy/notifications", put(economy_shop::settings))
         .route("/api/economy/shop", get(economy_shop::get))
@@ -411,6 +415,11 @@ pub fn router(state: ApiState) -> Router {
             "/api/role-panels/{message_id}/repair",
             post(repair_role_panel),
         );
+    // Inside the CORS layer, so a 429 still carries the CORS headers.
+    let router = router.layer(axum::middleware::from_fn_with_state(
+        state.clone(),
+        api_limits::enforce,
+    ));
     let router = if let Some(origins) = allowed_origin {
         let values = origins
             .split(',')
@@ -442,7 +451,7 @@ pub fn router(state: ApiState) -> Router {
     } else {
         router
     };
-    router.with_state(Arc::new(state))
+    router.with_state(state)
 }
 
 #[derive(Debug, Deserialize)]
@@ -13053,6 +13062,7 @@ mod tests {
         ApiState {
             store,
             oauth_limits: Arc::default(),
+            api_limits: Arc::default(),
             guild_authorization: Arc::new(GuildAuthorization::fixture()),
             discord_token: "test-token".into(),
             session_secret: "test-session-secret-with-at-least-32-bytes".into(),
