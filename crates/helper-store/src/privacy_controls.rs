@@ -251,29 +251,22 @@ impl Store {
         )? > 0)
     }
 
-    /// Delete a suggestion (and its votes) only when `author_id` wrote it.
-    /// `Some(message_id)` means it existed; the id is the bot's public post.
-    pub fn delete_own_suggestion(
-        &self,
-        guild_id: &str,
-        id: i64,
-        author_id: &str,
-    ) -> Result<Option<Option<String>>> {
+    /// Delete a suggestion and its votes only when `author_id` wrote it in
+    /// this server. The caller deletes the bot's public post.
+    pub fn delete_own_suggestion(&self, guild_id: &str, id: i64, author_id: &str) -> Result<bool> {
         let mut conn = self.conn.lock().expect("store mutex poisoned");
         let tx = conn.transaction()?;
-        let message_id: Option<Option<String>> = tx
-            .query_row(
-                "SELECT message_id FROM suggestions WHERE guild_id=?1 AND id=?2 AND author_id=?3",
-                params![guild_id, id, author_id],
-                |row| row.get(0),
-            )
-            .optional()?;
-        if message_id.is_some() {
+        let owned: bool = tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM suggestions WHERE guild_id=?1 AND id=?2 AND author_id=?3)",
+            params![guild_id, id, author_id],
+            |row| row.get(0),
+        )?;
+        if owned {
             tx.execute("DELETE FROM suggestion_votes WHERE suggestion_id=?1", [id])?;
             tx.execute("DELETE FROM suggestions WHERE id=?1", [id])?;
         }
         tx.commit()?;
-        Ok(message_id)
+        Ok(owned)
     }
 }
 
@@ -511,6 +504,12 @@ mod tests {
         assert!(!store.delete_own_tag("g", "rules", "someone").unwrap());
         assert!(store.delete_own_tag("g", "rules", "author").unwrap());
         assert!(store.get_tag("g", "rules").unwrap().is_none());
+        let id = store.create_suggestion("g", "author", "idea").unwrap();
+        assert!(!store.delete_own_suggestion("g", id, "someone").unwrap());
+        assert!(!store.delete_own_suggestion("other", id, "author").unwrap());
+        assert!(store.suggestion(id).unwrap().is_some());
+        assert!(store.delete_own_suggestion("g", id, "author").unwrap());
+        assert!(store.suggestion(id).unwrap().is_none());
     }
 
     #[test]

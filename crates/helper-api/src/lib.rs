@@ -10784,9 +10784,12 @@ async fn leaderboard(
             .top_levels(&claims.guild_id, 100)
             .map_err(|_| client_error(StatusCode::INTERNAL_SERVER_ERROR, "store_error"))?;
         for row in rows {
-            let opted_out = setting(&format!("community.leaderboard.optout.{}", row.user_id))?
-                .and_then(|value| value.parse::<bool>().ok())
-                .unwrap_or(false);
+            // Opt-in: the preview matches the public leaderboard, which lists
+            // only members who ran /leaderboard-privacy show: True.
+            let opted_out = !state
+                .store
+                .leaderboard_visible(&claims.guild_id, &row.user_id)
+                .map_err(|_| client_error(StatusCode::INTERNAL_SERVER_ERROR, "store_error"))?;
             entries.push(LeaderboardEntry {
                 user_id: row.user_id,
                 xp: row.xp,
@@ -14251,7 +14254,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn leaderboard_preview_is_scoped_ranked_and_opt_out_aware() {
+    async fn leaderboard_preview_is_scoped_ranked_and_opt_in_only() {
         let store = Store::open(":memory:").unwrap();
         store.add_xp("guild-a", "hidden", 999).unwrap();
         store.add_xp("guild-a", "member-b", 42).unwrap();
@@ -14262,9 +14265,21 @@ mod tests {
             ("feature.community.leaderboard", "true"),
             ("community.leaderboard.max_entries", "2"),
             ("community.leaderboard.public", "false"),
-            ("community.leaderboard.optout.hidden", "true"),
         ] {
             store.set_setting("guild-a", key, value).unwrap();
+        }
+        // Only an explicit choice shows a member: "hidden" never chose,
+        // "member-c" chose and then hid again.
+        for (user, visible) in [
+            ("member-a", true),
+            ("member-b", true),
+            ("member-c", true),
+            ("member-c", false),
+            ("other-guild", true),
+        ] {
+            store
+                .set_leaderboard_visibility("guild-a", user, visible, 1)
+                .unwrap();
         }
         let session = claims("guild-a");
         store.save_session(&session).unwrap();

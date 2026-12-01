@@ -77,6 +77,9 @@ mod tests {
             ("shop_notice.rs", include_str!("shop_notice.rs")),
             ("temp_channels.rs", include_str!("temp_channels.rs")),
             ("manual_moderation.rs", include_str!("manual_moderation.rs")),
+            ("member_privacy.rs", include_str!("member_privacy.rs")),
+            ("content_reports.rs", include_str!("content_reports.rs")),
+            ("guild_retention.rs", include_str!("guild_retention.rs")),
         ] {
             assert!(
                 !source.contains(&needle),

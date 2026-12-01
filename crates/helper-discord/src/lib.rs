@@ -57,6 +57,7 @@ use tracing::{info, warn};
 mod achievement_announcement;
 pub mod achievement_card;
 mod activity_observer;
+mod content_reports;
 mod economy_shop;
 pub mod giveaway_card;
 mod giveaway_display;
@@ -64,6 +65,7 @@ mod guild_delivery;
 mod guild_retention;
 pub mod leaderboard_card;
 mod manual_moderation;
+mod member_privacy;
 pub mod poll_card;
 mod poll_display;
 mod private_replies;
@@ -790,18 +792,7 @@ impl EventHandler for Handler {
             CreateCommand::new("status").description("Show Helper setup and health status"),
             CreateCommand::new("dashboard").description("Open the Helper dashboard"),
             CreateCommand::new("plan").description("Show the active Vozen plan"),
-            CreateCommand::new("privacy")
-                .description("Request your Helper data or erase voluntary data")
-                .add_option(CreateCommandOption::new(
-                    serenity::all::CommandOptionType::SubCommand,
-                    "data",
-                    "Explain how to export your data",
-                ))
-                .add_option(CreateCommandOption::new(
-                    serenity::all::CommandOptionType::SubCommand,
-                    "erase",
-                    "Explain how to erase voluntary data",
-                )),
+            member_privacy::privacy_command(),
             CreateCommand::new("permissions").description("Show the Helper Permission Passport"),
             CreateCommand::new("cases").description("List recent moderation cases"),
             CreateCommand::new("modlogs")
@@ -1137,16 +1128,7 @@ impl EventHandler for Handler {
                     .required(false),
                 ),
             CreateCommand::new("leaderboard").description("Show the XP leaderboard"),
-            CreateCommand::new("leaderboard-privacy")
-                .description("Choose whether your XP appears on the leaderboard")
-                .add_option(
-                    CreateCommandOption::new(
-                        serenity::all::CommandOptionType::Boolean,
-                        "opt_out",
-                        "Hide your XP from this server's leaderboard",
-                    )
-                    .required(true),
-                ),
+            member_privacy::leaderboard_privacy_command(),
             CreateCommand::new("achievements").description("Show your community achievements"),
             CreateCommand::new("serverstats").description("Show basic server statistics"),
             CreateCommand::new("crypto")
@@ -1922,6 +1904,8 @@ impl EventHandler for Handler {
                     )
                     .required(true),
                 ),
+            member_privacy::starboard_menu_command(),
+            content_reports::report_menu_command(),
         ];
         match Command::set_global_commands(&ctx.http, commands).await {
             Ok(registered) => info!(count = registered.len(), "global commands registered"),
@@ -2267,6 +2251,12 @@ impl EventHandler for Handler {
     async fn interaction_create(&self, ctx: Context, interaction: Interaction) {
         match interaction {
             Interaction::Command(command) => {
+                // The report form must be the first response, so it is
+                // answered before the usual defer.
+                if command.data.name == content_reports::REPORT_MENU {
+                    content_reports::open(&ctx, &command).await;
+                    return;
+                }
                 // Acknowledge before provider, entitlement, or Discord requests.
                 let ephemeral = command_response_ephemeral(&self.store, &command);
                 if let Err(error) = command
@@ -2356,6 +2346,14 @@ impl EventHandler for Handler {
                         Utc::now().timestamp_millis(),
                     );
                 }
+            }
+            Interaction::Modal(modal)
+                if modal
+                    .data
+                    .custom_id
+                    .starts_with(content_reports::MODAL_PREFIX) =>
+            {
+                content_reports::submit(&ctx, &modal).await;
             }
             _ => {}
         }
@@ -2865,20 +2863,18 @@ impl EventHandler for Handler {
                     "dm",
                     "Hello {member}, welcome to {server}!",
                 );
-                let _ = new_member
-                    .user
-                    .direct_message(
-                        &ctx.http,
-                        CreateMessage::new()
-                            .content(render_member_message(&text, &member_mention, server_name))
-                            .allowed_mentions(
-                                CreateAllowedMentions::new()
-                                    .everyone(false)
-                                    .empty_roles()
-                                    .empty_users(),
-                            ),
-                    )
-                    .await;
+                let locale = helper_locale_for_guild(&self.store, &guild_text)
+                    .unwrap_or(DEFAULT_HELPER_LOCALE);
+                // Members can refuse welcome DMs (button on the DM or
+                // /privacy welcome-dms); the refusal covers every server.
+                if let Some(dm) = member_privacy::welcome_dm(
+                    &self.store,
+                    new_member.user.id,
+                    &render_member_message(&text, &member_mention, server_name),
+                    locale,
+                ) {
+                    let _ = new_member.user.direct_message(&ctx.http, dm).await;
+                }
             }
         }
     }
@@ -3284,6 +3280,14 @@ impl EventHandler for Handler {
             return;
         };
         if board_id == reaction.channel_id.get() {
+            return;
+        }
+        // The author removed this message from the starboard.
+        if self
+            .store
+            .starboard_excluded(&guild_id.to_string(), &reaction.message_id.to_string())
+            .unwrap_or(true)
+        {
             return;
         }
         // Count and publish under one lock so a near-simultaneous second
@@ -3897,7 +3901,15 @@ impl EventHandler for Handler {
                             .unwrap_or(message.channel_id);
                             // Cards are mandatory, including for existing guilds
                             // whose legacy banner_enabled setting is false.
-                            let announcement = {
+                            let announcement = if !member_privacy::visible(
+                                &self.store,
+                                &guild_text,
+                                &user_text,
+                            ) {
+                                // Opt-in: no card (avatar, rank) for members
+                                // who did not choose to appear.
+                                rank_card::level_up_message(None, &text, message.author.id)
+                            } else {
                                 let premium = matches!(
                                     self.effective_plan(&user_text, Some(&guild_text)).await,
                                     Plan::Premium { .. }
@@ -6483,13 +6495,24 @@ impl Handler {
                 _ => None,
             })
             .unwrap_or(command.user.id);
+        let guild_text = guild_id.to_string();
+        let user_text = user_id.to_string();
+        // Another member's card (name, avatar, rank) needs their opt-in.
+        if user_id != command.user.id
+            && !member_privacy::visible(&self.store, &guild_text, &user_text)
+        {
+            return respond_raw(
+                ctx,
+                command,
+                member_privacy::rank_card_private_text(&command.locale),
+            )
+            .await;
+        }
         let profile = if user_id == command.user.id {
             command.user.clone()
         } else {
             ctx.http.get_user(user_id).await?
         };
-        let guild_text = guild_id.to_string();
-        let user_text = user_id.to_string();
         let xp = self.store.level_for(&guild_text, &user_text)?;
         let level = (xp / 100) + 1;
         let rank = self.store.level_rank(&guild_text, &user_text)?;
@@ -6514,6 +6537,10 @@ impl Handler {
     }
 
     async fn handle_command(&self, ctx: &Context, command: &CommandInteraction) -> Result<()> {
+        // A member's own privacy choices work whatever the server's settings.
+        if let Some(result) = member_privacy::dispatch(&self.store, ctx, command).await {
+            return result;
+        }
         if let Some(required) = required_permission(command.data.name.as_str()) {
             // Interaction member permissions include this channel's overwrites,
             // so they only authorise commands confined to this channel.
@@ -7241,28 +7268,7 @@ impl Handler {
                     format!("Reminder #{id} scheduled.")
                 }
             }
-            "birthday-set" => {
-                let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "This command can only be used in a server.").await;
-                };
-                let guild_text = guild_id.to_string();
-                if !feature_enabled(&self.store, &guild_text, "community.birthdays", None) {
-                    return respond(ctx, command, "Birthdays are disabled in this server. Enable them in the dashboard.").await;
-                }
-                let month = option_i64(command, "month").unwrap_or_default();
-                let day = option_i64(command, "day").unwrap_or_default();
-                let valid_day = match month {
-                    1 | 3 | 5 | 7 | 8 | 10 | 12 => (1..=31).contains(&day),
-                    4 | 6 | 9 | 11 => (1..=30).contains(&day),
-                    2 => (1..=29).contains(&day),
-                    _ => false,
-                };
-                if !valid_day {
-                    return respond(ctx, command, "Use a real calendar day and month for the birthday.").await;
-                }
-                self.store.set_birthday(&guild_text, &command.user.id.to_string(), month as u32, day as u32)?;
-                "Birthday saved privately as day and month. You can remove it at any time.".to_string()
-            }
+            "birthday-set" => return member_privacy::birthday_prompt(&self.store, ctx, command).await,
             "birthday-remove" => {
                 let Some(guild_id) = command.guild_id else {
                     return respond(ctx, command, "This command can only be used in a server.").await;
@@ -7335,31 +7341,6 @@ impl Handler {
                 if self.store.delete_tag(&guild_text, &name)? { format!("Tag `{name}` deleted.") } else { "Tag not found.".to_string() }
             }
             "rank" => return self.send_rank_card(ctx, command).await,
-            "leaderboard-privacy" => {
-                let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "This command can only be used in a server.").await;
-                };
-                let guild_text = guild_id.to_string();
-                if !feature_enabled(&self.store, &guild_text, "community.leaderboard", None) {
-                    return respond(
-                        ctx,
-                        command,
-                        "The XP leaderboard is disabled in this server. Enable it in the dashboard.",
-                    )
-                    .await;
-                }
-                let opt_out = option_bool(command, "opt_out").unwrap_or(false);
-                self.store.set_setting(
-                    &guild_text,
-                    &format!("community.leaderboard.optout.{}", command.user.id),
-                    if opt_out { "true" } else { "false" },
-                )?;
-                if opt_out {
-                    "Your XP is now hidden from this server's leaderboard.".to_string()
-                } else {
-                    "Your XP is now visible on this server's leaderboard.".to_string()
-                }
-            }
             "leaderboard" => {
                 let Some(guild_id) = command.guild_id else {
                     return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
@@ -7393,13 +7374,10 @@ impl Handler {
                     "maxEntries": max_entries,
                     "public": public,
                 }));
+                let any_rows = !rows.is_empty();
+                // Opt-in: only members who chose to appear are listed.
                 let entries = rows.into_iter().map(|row| {
-                    let opted_out = setting_bool(
-                        &self.store,
-                        &guild_text,
-                        &format!("community.leaderboard.optout.{}", row.user_id),
-                        false,
-                    );
+                    let opted_out = !member_privacy::visible(&self.store, &guild_text, &row.user_id);
                     LeaderboardEntry {
                         user_id: row.user_id,
                         xp: row.xp,
@@ -7407,7 +7385,9 @@ impl Handler {
                     }
                 });
                 let decision = evaluate_leaderboard(&policy, entries);
-                if decision.entries.is_empty() {
+                if decision.entries.is_empty() && any_rows {
+                    return respond_raw(ctx, command, member_privacy::nobody_visible_text(&command.locale)).await;
+                } else if decision.entries.is_empty() {
                     "No eligible XP data yet.".to_string()
                 } else {
                     return leaderboard_card::send(ctx, command, decision.entries).await;
@@ -7884,8 +7864,17 @@ impl Handler {
                 }
                 let currency = setting_string(&self.store, &guild_text, "community.economy.currency_name")
                     .unwrap_or_else(|| private_replies::system_word("credits"));
-                let rows = self.store.economy_top(&guild_text, 10)?;
-                if rows.is_empty() {
+                let rows = self.store.economy_top(&guild_text, 100)?;
+                let any_rows = !rows.is_empty();
+                // Opt-in: only members who chose to appear are listed.
+                let rows = rows
+                    .into_iter()
+                    .filter(|(user_id, _)| member_privacy::visible(&self.store, &guild_text, user_id))
+                    .take(10)
+                    .collect::<Vec<_>>();
+                if rows.is_empty() && any_rows {
+                    return respond_raw(ctx, command, member_privacy::nobody_visible_text(&command.locale)).await;
+                } else if rows.is_empty() {
                     "No community balances have been earned yet.".to_string()
                 } else {
                     /*
@@ -9437,6 +9426,11 @@ impl Handler {
     ) -> Result<()> {
         if component.data.custom_id.starts_with("shop:") {
             return economy_shop::handle(&self.store, ctx, component).await;
+        }
+        // Welcome DM refusal (sent in DMs, so before the guild check) and the
+        // birthday age confirmation.
+        if let Some(result) = member_privacy::handle_component(&self.store, ctx, component).await {
+            return result;
         }
         let Some(guild_id) = component.guild_id else {
             return respond_component(ctx, component, "Este botão só funciona num servidor.").await;
