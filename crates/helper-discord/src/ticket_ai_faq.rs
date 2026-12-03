@@ -27,10 +27,7 @@ pub(super) const HELPER: &[(&[&str], &str)] = &[
         ],
         super::commands::HELPER_SETUP,
     ),
-    (
-        &["ticket", "bilhete"],
-        HELPER_TICKET_DASHBOARD,
-    ),
+    (&["ticket", "bilhete"], HELPER_TICKET_DASHBOARD),
     (
         &["dashboard", "painel", "panel", "tableau de bord"],
         "Open the Helper dashboard and select your server. It can configure moderation, tickets, roles, events and automations. If the server is missing or the dashboard fails, ask whether the issue is signing in, selecting a server, or opening a specific module. Ask for no private details.",
@@ -433,7 +430,6 @@ pub(super) const FAQ: &[(&str, &[&str], &str)] = &[
 pub(super) const HELPER_TICKET_DASHBOARD: &str = "On Vozen.org open Your account, select Manage Vozen Helper and choose your server. In the dashboard open Features, find Tickets and choose Configure. Set the panel channel, private ticket category and support team. The editor saves changes automatically; when Tickets is enabled, saving the configuration publishes or updates the real Discord panel. Simulate configuration checks the current setup without posting a panel. Members click Open ticket on the published panel to open a private ticket.";
 
 pub(super) const MUSIC_MY_STATION: &str = "The public Vozen plan comparison lists My Station and the fixed voice channel under server Premium. Do not infer the user's plan from access to a control. State explicitly that My Station does not accept uploads, playlists from external services, or external links. It picks instrumental tracks from Vozen Music's approved catalogue using the ratings of people in the call, with no fixed tracklist. To influence future picks use /like or /dislike; manage ratings with /library.";
-
 
 pub(super) const MUSIC_LOCK_RATINGS: &str = "Ordinary listeners can still use /like, /dislike and /nowplaying when Lock the player is on, during an active session, if they are in the same voice channel as Music and satisfy channel restrictions. Lock the player does not make these rating and read-only commands DJ-only. It restricts playback controls and does not stop or pause the song. Access requires the same voice call; it is not remote access.";
 

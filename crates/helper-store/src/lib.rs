@@ -1110,7 +1110,8 @@ impl Store {
             conn.execute("ALTER TABLE suggestions ADD COLUMN channel_id TEXT", [])?;
         }
         // The Helper and Assistant can open the same ticket database at startup.
-        let ticket_migration = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+        let ticket_migration =
+            conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
         for (column, definition) in [
             ("category", "TEXT NOT NULL DEFAULT 'general'"),
             ("priority", "TEXT NOT NULL DEFAULT 'normal'"),
@@ -7823,25 +7824,67 @@ mod tests {
     fn moderation_records_and_reason_updates_stay_in_the_selected_guild() {
         let store = Store::open(":memory:").unwrap();
         let warning = store
-            .record_case("guild-a", "warn", "member", "moderator", "test warning", None)
+            .record_case(
+                "guild-a",
+                "warn",
+                "member",
+                "moderator",
+                "test warning",
+                None,
+            )
             .unwrap();
         store
-            .record_case("guild-a", "violation", "member", "moderator", "test rule", None)
+            .record_case(
+                "guild-a",
+                "violation",
+                "member",
+                "moderator",
+                "test rule",
+                None,
+            )
             .unwrap();
         store
             .record_case("guild-a", "note", "member", "moderator", "test note", None)
             .unwrap();
 
-        assert!(!store.update_case_reason("guild-b", warning, "wrong server").unwrap());
-        assert!(!store.update_case_reason("guild-a", 0, "missing case").unwrap());
-        assert!(store.update_case_reason("guild-a", warning, "updated warning").unwrap());
+        assert!(
+            !store
+                .update_case_reason("guild-b", warning, "wrong server")
+                .unwrap()
+        );
+        assert!(
+            !store
+                .update_case_reason("guild-a", 0, "missing case")
+                .unwrap()
+        );
+        assert!(
+            store
+                .update_case_reason("guild-a", warning, "updated warning")
+                .unwrap()
+        );
 
         let cases = store.cases_for_target("guild-a", "member", 10).unwrap();
         assert_eq!(cases.len(), 3);
-        assert_eq!(cases.iter().find(|case| case.id == warning).unwrap().reason, "updated warning");
-        assert!(cases.iter().any(|case| case.kind == "violation" && case.reason == "test rule"));
-        assert!(cases.iter().any(|case| case.kind == "note" && case.reason == "test note"));
-        assert!(store.cases_for_target("guild-b", "member", 10).unwrap().is_empty());
+        assert_eq!(
+            cases.iter().find(|case| case.id == warning).unwrap().reason,
+            "updated warning"
+        );
+        assert!(
+            cases
+                .iter()
+                .any(|case| case.kind == "violation" && case.reason == "test rule")
+        );
+        assert!(
+            cases
+                .iter()
+                .any(|case| case.kind == "note" && case.reason == "test note")
+        );
+        assert!(
+            store
+                .cases_for_target("guild-b", "member", 10)
+                .unwrap()
+                .is_empty()
+        );
     }
 
     #[test]
@@ -11186,14 +11229,19 @@ mod tests {
 
     #[test]
     fn migration_adds_pending_command_without_resetting_existing_tickets() -> Result<()> {
-        let path = std::env::temp_dir().join(format!("vozen-ticket-migration-{}.db", Uuid::new_v4()));
+        let path =
+            std::env::temp_dir().join(format!("vozen-ticket-migration-{}.db", Uuid::new_v4()));
         let store = Store::open(&path)?;
         store.open_ticket("guild", "opener", "ticket")?;
         store.enable_ticket_ai("guild", "ticket")?;
         assert!(store.reserve_ticket_ai("guild", "ticket", "opener", 1, false)?);
         store.record_ticket_ai_progress("guild", "ticket", 42)?;
         store.remember_ticket_ai_language("guild", "ticket", 1, "Portuguese")?;
-        store.conn.lock().unwrap().execute("ALTER TABLE tickets DROP COLUMN ai_pending_command", [])?;
+        store
+            .conn
+            .lock()
+            .unwrap()
+            .execute("ALTER TABLE tickets DROP COLUMN ai_pending_command", [])?;
         drop(store);
 
         let ready = std::sync::Barrier::new(2);
@@ -11208,10 +11256,18 @@ mod tests {
         assert_eq!(other.ticket_ai_pending_command("guild", "ticket", 1)?, None);
         drop(other);
         assert_eq!(store.ticket_ai_progress("guild", "ticket", 1)?, Some(42));
-        assert_eq!(store.ticket_ai_language("guild", "ticket")?.as_deref(), Some("Portuguese"));
+        assert_eq!(
+            store.ticket_ai_language("guild", "ticket")?.as_deref(),
+            Some("Portuguese")
+        );
         assert_eq!(store.ticket_ai_pending_command("guild", "ticket", 1)?, None);
         store.record_ticket_ai_reply("guild", "ticket", 1, 0, Some("/skip"))?;
-        assert_eq!(store.ticket_ai_pending_command("guild", "ticket", 1)?.as_deref(), Some("/skip"));
+        assert_eq!(
+            store
+                .ticket_ai_pending_command("guild", "ticket", 1)?
+                .as_deref(),
+            Some("/skip")
+        );
         drop(store);
         std::fs::remove_file(path)?;
         Ok(())

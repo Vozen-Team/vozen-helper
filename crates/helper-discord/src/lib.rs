@@ -6677,7 +6677,8 @@ impl Handler {
             "ping" => "Pong — Vozen Helper is online.".to_string(),
             "language" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "This command can only be used in a server.").await;
+                    return respond(ctx, command, "This command can only be used in a server.")
+                        .await;
                 };
                 let guild_id = guild_id.to_string();
                 match option_string(command, "locale") {
@@ -6698,9 +6699,7 @@ impl Handler {
                         let locale = helper_locale_for_guild(&self.store, &guild_id)?;
                         let (_, label) = helper_locale(locale)
                             .expect("the configured Helper locale must be supported");
-                        format!(
-                            "Helper language: {label}. Use `/language locale` to change it."
-                        )
+                        format!("Helper language: {label}. Use `/language locale` to change it.")
                     }
                 }
             }
@@ -6720,20 +6719,34 @@ impl Handler {
                     }),
                 });
                 let decision = evaluate_help(&help_config);
-                let mut message = private_replies::current_text("Vozen Helper: Core, Studio, Security, Support, Events, Community, Automate and Insights.");
+                let mut message = private_replies::current_text(
+                    "Vozen Helper: Core, Studio, Security, Support, Events, Community, Automate and Insights.",
+                );
                 if decision.show_modules {
-                    message.push_str(&private_replies::current_text(" Use /modules to see what is enabled."));
+                    message.push_str(&private_replies::current_text(
+                        " Use /modules to see what is enabled.",
+                    ));
                 }
                 if decision.show_dashboard {
-                    message.push_str(&private_replies::current_text(" Use /dashboard to configure your server."));
+                    message.push_str(&private_replies::current_text(
+                        " Use /dashboard to configure your server.",
+                    ));
                 }
                 message
             }
             "setup" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
-                let modules = ["security", "support", "events", "community", "automate", "insights"];
+                let modules = [
+                    "security",
+                    "support",
+                    "events",
+                    "community",
+                    "automate",
+                    "insights",
+                ];
                 let selected = modules
                     .iter()
                     .filter_map(|module| {
@@ -6757,20 +6770,36 @@ impl Handler {
                 if selected.is_empty() {
                     "Setup guiado: escolhe pelo menos um módulo (Security, Support, Events, Community, Automate ou Insights) e executa novamente. Depois confirma as permissões com `/permissions`.".to_string()
                 } else {
-                    format!("Setup saved for: **{}**. Next step: `/permissions` and then configure each module.", selected.join(", "))
+                    format!(
+                        "Setup saved for: **{}**. Next step: `/permissions` and then configure each module.",
+                        selected.join(", ")
+                    )
                 }
             }
             "modules" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
-                let modules = ["core", "studio", "security", "support", "events", "community", "automate", "insights"];
+                let modules = [
+                    "core",
+                    "studio",
+                    "security",
+                    "support",
+                    "events",
+                    "community",
+                    "automate",
+                    "insights",
+                ];
                 modules
                     .iter()
                     .map(|module| {
                         let enabled = self
                             .store
-                            .get_setting(&guild_id.to_string(), &format!("core.module.{module}.enabled"))
+                            .get_setting(
+                                &guild_id.to_string(),
+                                &format!("core.module.{module}.enabled"),
+                            )
                             .ok()
                             .flatten()
                             .is_some_and(|value| value == "true")
@@ -6782,41 +6811,84 @@ impl Handler {
             }
             "status" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 let setup = self
                     .store
                     .get_setting(&guild_id.to_string(), "core.setup.completed")?
                     .is_some_and(|value| value == "true");
-                let configured = ["security", "support", "events", "community", "automate", "insights"]
-                    .iter()
-                    .filter(|module| {
-                        self.store
-                            .get_setting(&guild_id.to_string(), &format!("core.module.{module}.enabled"))
-                            .ok()
-                            .flatten()
-                            .is_some_and(|value| value == "true")
-                    })
-                    .copied()
-                    .collect::<Vec<_>>();
-                format!("Setup: **{}** · Modules: **{}** · Guild isolation enabled · Privacy export/delete available", private_replies::system_word(if setup { "complete" } else { "pending" }), if configured.is_empty() { private_replies::system_word("none") } else { configured.join(", ") })
+                let configured = [
+                    "security",
+                    "support",
+                    "events",
+                    "community",
+                    "automate",
+                    "insights",
+                ]
+                .iter()
+                .filter(|module| {
+                    self.store
+                        .get_setting(
+                            &guild_id.to_string(),
+                            &format!("core.module.{module}.enabled"),
+                        )
+                        .ok()
+                        .flatten()
+                        .is_some_and(|value| value == "true")
+                })
+                .copied()
+                .collect::<Vec<_>>();
+                format!(
+                    "Setup: **{}** · Modules: **{}** · Guild isolation enabled · Privacy export/delete available",
+                    private_replies::system_word(if setup { "complete" } else { "pending" }),
+                    if configured.is_empty() {
+                        private_replies::system_word("none")
+                    } else {
+                        configured.join(", ")
+                    }
+                )
             }
             "dashboard" => "Dashboard: https://vozen.org/panel/helper/#/servers".to_string(),
             "plan" => {
                 if let Some(client) = &self.entitlements {
-                    match client.resolve(&command.user.id.to_string(), command.guild_id.map(|id| id.to_string()).as_deref()).await {
-                        Ok(snapshot) => { let label = match &snapshot.plan { helper_contracts::Plan::Free => "Free", helper_contracts::Plan::Plus => "Plus", helper_contracts::Plan::Premium { .. } => "Premium" }; format!("Plano {label} · {} guild(s) · entitlements v{}.", snapshot.plan.guild_limit(), snapshot.version) },
-                        Err(error) => { tracing::warn!(%error, "central entitlement lookup failed"); "Unable to check the plan right now; Helper is keeping the last safe snapshot.".to_string() }
+                    match client
+                        .resolve(
+                            &command.user.id.to_string(),
+                            command.guild_id.map(|id| id.to_string()).as_deref(),
+                        )
+                        .await
+                    {
+                        Ok(snapshot) => {
+                            let label = match &snapshot.plan {
+                                helper_contracts::Plan::Free => "Free",
+                                helper_contracts::Plan::Plus => "Plus",
+                                helper_contracts::Plan::Premium { .. } => "Premium",
+                            };
+                            format!(
+                                "Plano {label} · {} guild(s) · entitlements v{}.",
+                                snapshot.plan.guild_limit(),
+                                snapshot.version
+                            )
+                        }
+                        Err(error) => {
+                            tracing::warn!(%error, "central entitlement lookup failed");
+                            "Unable to check the plan right now; Helper is keeping the last safe snapshot.".to_string()
+                        }
                     }
-                } else { "Central entitlements are not configured in this installation yet.".to_string() }
+                } else {
+                    "Central entitlements are not configured in this installation yet.".to_string()
+                }
             }
             "privacy" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 let guild_text = guild_id.to_string();
                 if !feature_enabled(&self.store, &guild_text, "management.privacy", None) {
-                    return respond(ctx, command, "Privacy tools are disabled in this server.").await;
+                    return respond(ctx, command, "Privacy tools are disabled in this server.")
+                        .await;
                 }
                 let allow_export = setting_bool(
                     &self.store,
@@ -6837,7 +6909,11 @@ impl Handler {
                     1_000_000,
                 )
                 .clamp(65_536, 10_000_000) as usize;
-                let subcommand = command.data.options.first().map(|option| option.name.as_str());
+                let subcommand = command
+                    .data
+                    .options
+                    .first()
+                    .map(|option| option.name.as_str());
                 let privacy_config = serde_json::json!({
                     "allowMemberExport": allow_export,
                     "allowMemberErase": allow_erase,
@@ -6849,31 +6925,54 @@ impl Handler {
                         if !decision.allowed {
                             return respond(ctx, command, &decision.explanation).await;
                         }
-                        let result = self.store.purge_user(&guild_text, &command.user.id.to_string())?;
-                        format!("Voluntary data deleted. Moderation records, infractions and quarantine were retained for audit. Result: {result}")
+                        let result = self
+                            .store
+                            .purge_user(&guild_text, &command.user.id.to_string())?;
+                        format!(
+                            "Voluntary data deleted. Moderation records, infractions and quarantine were retained for audit. Result: {result}"
+                        )
                     }
                     _ => {
                         let decision = evaluate_privacy(&privacy_config, "export");
                         if !decision.allowed {
                             return respond(ctx, command, &decision.explanation).await;
                         }
-                        let export = self.store.export_user(&guild_text, &command.user.id.to_string())?;
+                        let export = self
+                            .store
+                            .export_user(&guild_text, &command.user.id.to_string())?;
                         let bytes = serde_json::to_vec_pretty(&export)?;
                         if bytes.len() > max_export_bytes {
-                            return respond(ctx, command, "Your export is larger than this server's configured limit.").await;
+                            return respond(
+                                ctx,
+                                command,
+                                "Your export is larger than this server's configured limit.",
+                            )
+                            .await;
                         }
                         let dm = command.user.create_dm_channel(&ctx.http).await;
                         match dm {
                             Ok(channel) => {
-                                channel.send_message(
-                                    &ctx.http,
-                                    CreateMessage::new()
-                                        .content(private_replies::text(&command.locale,"Here is your Vozen Helper data export.")).allowed_mentions(CreateAllowedMentions::new())
-                                        .add_file(CreateAttachment::bytes(bytes, "my-vozen-data.json")),
-                                ).await?;
+                                channel
+                                    .send_message(
+                                        &ctx.http,
+                                        CreateMessage::new()
+                                            .content(private_replies::text(
+                                                &command.locale,
+                                                "Here is your Vozen Helper data export.",
+                                            ))
+                                            .allowed_mentions(CreateAllowedMentions::new())
+                                            .add_file(CreateAttachment::bytes(
+                                                bytes,
+                                                "my-vozen-data.json",
+                                            )),
+                                    )
+                                    .await?;
                                 "Enviei os teus dados por mensagem privada.".to_string()
                             }
-                            Err(_) => "I could not send a direct message. Enable DMs and try again.".to_string(),
+                            Err(_) => {
+                                "I could not send a direct message. Enable DMs and try again."
+                                    .to_string()
+                            }
                         }
                     }
                 }
@@ -6882,31 +6981,93 @@ impl Handler {
             "cases" => {
                 if let Some(guild_id) = command.guild_id {
                     let cases = self.store.recent_cases(&guild_id.to_string(), 10)?;
-                    if cases.is_empty() { "There are no cases in this server yet.".to_string() } else { return respond_raw(ctx,command,&cases.into_iter().map(|case_record| format!("#{} {} <@{}>: {}", case_record.id, case_record.kind, case_record.target_id, case_record.reason)).collect::<Vec<_>>().join("\n")).await; }
-                } else { "Este comando só pode ser usado num servidor.".to_string() }
+                    if cases.is_empty() {
+                        "There are no cases in this server yet.".to_string()
+                    } else {
+                        return respond_raw(
+                            ctx,
+                            command,
+                            &cases
+                                .into_iter()
+                                .map(|case_record| {
+                                    format!(
+                                        "#{} {} <@{}>: {}",
+                                        case_record.id,
+                                        case_record.kind,
+                                        case_record.target_id,
+                                        case_record.reason
+                                    )
+                                })
+                                .collect::<Vec<_>>()
+                                .join("\n"),
+                        )
+                        .await;
+                    }
+                } else {
+                    "Este comando só pode ser usado num servidor.".to_string()
+                }
             }
             "modlogs" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
-                let Some(target) = command.data.options.iter().find_map(|option| match option.value {
-                    CommandDataOptionValue::User(user) => Some(user),
-                    _ => None,
-                }) else {
+                let Some(target) =
+                    command
+                        .data
+                        .options
+                        .iter()
+                        .find_map(|option| match option.value {
+                            CommandDataOptionValue::User(user) => Some(user),
+                            _ => None,
+                        })
+                else {
                     return respond(ctx, command, "Indica um membro.").await;
                 };
-                let cases = self.store.cases_for_target(&guild_id.to_string(), &target.to_string(), 50)?;
+                let cases =
+                    self.store
+                        .cases_for_target(&guild_id.to_string(), &target.to_string(), 50)?;
                 if cases.is_empty() {
                     format!("There are no cases for <@{}>.", target)
                 } else {
-                    return respond_raw(ctx,command,&cases.into_iter().map(|case_record| format!("#{} {}: {}", case_record.id, case_record.kind, case_record.reason)).collect::<Vec<_>>().join("\n")).await;
+                    return respond_raw(
+                        ctx,
+                        command,
+                        &cases
+                            .into_iter()
+                            .map(|case_record| {
+                                format!(
+                                    "#{} {}: {}",
+                                    case_record.id, case_record.kind, case_record.reason
+                                )
+                            })
+                            .collect::<Vec<_>>()
+                            .join("\n"),
+                    )
+                    .await;
                 }
             }
             "warn" => {
                 if let Some(guild_id) = command.guild_id {
-                    let target = command.data.options.iter().find_map(|option| match &option.value { CommandDataOptionValue::User(user) => Some(*user), _ => None });
+                    let target =
+                        command
+                            .data
+                            .options
+                            .iter()
+                            .find_map(|option| match &option.value {
+                                CommandDataOptionValue::User(user) => Some(*user),
+                                _ => None,
+                            });
                     if let Some(target) = target {
-                        let reason = command.data.options.iter().find_map(|option| match &option.value { CommandDataOptionValue::String(value) => Some(value.as_str()), _ => None }).unwrap_or("");
+                        let reason = command
+                            .data
+                            .options
+                            .iter()
+                            .find_map(|option| match &option.value {
+                                CommandDataOptionValue::String(value) => Some(value.as_str()),
+                                _ => None,
+                            })
+                            .unwrap_or("");
                         let decision = moderation_decision(
                             &self.store,
                             &guild_id.to_string(),
@@ -6917,17 +7078,39 @@ impl Handler {
                         if !decision.allowed {
                             return respond(ctx, command, &decision.explanation).await;
                         }
-                        let reason = if reason.trim().is_empty() { "No reason provided" } else { reason };
-                        let case_id = self.store.record_case(&guild_id.to_string(), "warn", &target.to_string(), &command.user.id.to_string(), reason, None)?;
+                        let reason = if reason.trim().is_empty() {
+                            "No reason provided"
+                        } else {
+                            reason
+                        };
+                        let case_id = self.store.record_case(
+                            &guild_id.to_string(),
+                            "warn",
+                            &target.to_string(),
+                            &command.user.id.to_string(),
+                            reason,
+                            None,
+                        )?;
                         format!("Warning created as case #{case_id} for <@{}>.", target)
-                    } else { "Indica um membro.".to_string() }
-                } else { "Este comando só pode ser usado num servidor.".to_string() }
+                    } else {
+                        "Indica um membro.".to_string()
+                    }
+                } else {
+                    "Este comando só pode ser usado num servidor.".to_string()
+                }
             }
             "slowmode" => {
-                let raw_seconds = command.data.options.iter().find_map(|option| match option.value {
-                    CommandDataOptionValue::Integer(value) if option.name == "seconds" => Some(value),
-                    _ => None,
-                }).unwrap_or(0);
+                let raw_seconds = command
+                    .data
+                    .options
+                    .iter()
+                    .find_map(|option| match option.value {
+                        CommandDataOptionValue::Integer(value) if option.name == "seconds" => {
+                            Some(value)
+                        }
+                        _ => None,
+                    })
+                    .unwrap_or(0);
                 let seconds = raw_seconds.clamp(0, 21_600) as u16;
                 command
                     .channel_id
@@ -6936,23 +7119,41 @@ impl Handler {
                 format!("Slowmode set to {} seconds.", seconds)
             }
             "userinfo" => {
-                let Some(user_id) = command.data.options.iter().find_map(|option| match option.value {
-                    CommandDataOptionValue::User(user) => Some(user),
-                    _ => None,
-                }) else {
+                let Some(user_id) =
+                    command
+                        .data
+                        .options
+                        .iter()
+                        .find_map(|option| match option.value {
+                            CommandDataOptionValue::User(user) => Some(user),
+                            _ => None,
+                        })
+                else {
                     return respond(ctx, command, "Indica um utilizador.").await;
                 };
                 let user = ctx.http.get_user(user_id).await?;
-                format!("{} (<@{}>) · account created at {}.", user.name, user.id, user.id.created_at().unix_timestamp())
+                format!(
+                    "{} (<@{}>) · account created at {}.",
+                    user.name,
+                    user.id,
+                    user.id.created_at().unix_timestamp()
+                )
             }
             "violation" | "note" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
-                let Some(target) = command.data.options.iter().find_map(|option| match option.value {
-                    CommandDataOptionValue::User(user) => Some(user),
-                    _ => None,
-                }) else {
+                let Some(target) =
+                    command
+                        .data
+                        .options
+                        .iter()
+                        .find_map(|option| match option.value {
+                            CommandDataOptionValue::User(user) => Some(user),
+                            _ => None,
+                        })
+                else {
                     return respond(ctx, command, "Indica um membro.").await;
                 };
                 let reason = if command.data.name == "violation" {
@@ -6960,24 +7161,45 @@ impl Handler {
                     let details = option_string(command, "details").unwrap_or("Sem detalhes");
                     format!("{rule}: {details}")
                 } else {
-                    option_string(command, "content").unwrap_or("No content").to_string()
+                    option_string(command, "content")
+                        .unwrap_or("No content")
+                        .to_string()
                 };
                 if reason.len() > 500 {
-                    return respond(ctx, command, "O conteúdo não pode exceder 500 caracteres.").await;
+                    return respond(ctx, command, "O conteúdo não pode exceder 500 caracteres.")
+                        .await;
                 }
-                let case_id = self.store.record_case(&guild_id.to_string(), &command.data.name, &target.to_string(), &command.user.id.to_string(), &reason, None)?;
+                let case_id = self.store.record_case(
+                    &guild_id.to_string(),
+                    &command.data.name,
+                    &target.to_string(),
+                    &command.user.id.to_string(),
+                    &reason,
+                    None,
+                )?;
                 format!("Record #{case_id} created for <@{}>.", target)
             }
             "reason" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
-                let case_id = command.data.options.iter().find_map(|option| match option.value {
-                    CommandDataOptionValue::Integer(value) if option.name == "case" => Some(value),
-                    _ => None,
-                }).unwrap_or(0);
+                let case_id = command
+                    .data
+                    .options
+                    .iter()
+                    .find_map(|option| match option.value {
+                        CommandDataOptionValue::Integer(value) if option.name == "case" => {
+                            Some(value)
+                        }
+                        _ => None,
+                    })
+                    .unwrap_or(0);
                 let reason = option_string(command, "reason").unwrap_or("Sem motivo");
-                if self.store.update_case_reason(&guild_id.to_string(), case_id, reason)? {
+                if self
+                    .store
+                    .update_case_reason(&guild_id.to_string(), case_id, reason)?
+                {
                     format!("Reason for case #{case_id} updated.")
                 } else {
                     "Case not found in this server.".to_string()
@@ -6985,16 +7207,27 @@ impl Handler {
             }
             "untimeout" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
-                let Some(target) = command.data.options.iter().find_map(|option| match option.value {
-                    CommandDataOptionValue::User(user) => Some(user),
-                    _ => None,
-                }) else {
+                let Some(target) =
+                    command
+                        .data
+                        .options
+                        .iter()
+                        .find_map(|option| match option.value {
+                            CommandDataOptionValue::User(user) => Some(user),
+                            _ => None,
+                        })
+                else {
                     return respond(ctx, command, "Indica um membro.").await;
                 };
                 let result = guild_id
-                    .edit_member(&ctx.http, target, serenity::all::EditMember::new().enable_communication())
+                    .edit_member(
+                        &ctx.http,
+                        target,
+                        serenity::all::EditMember::new().enable_communication(),
+                    )
                     .await;
                 match result {
                     Ok(_) => format!("Timeout removed for <@{}>.", target),
@@ -7006,7 +7239,8 @@ impl Handler {
             }
             "unban" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 let Some(raw_user_id) = option_string(command, "user_id") else {
                     return respond(ctx, command, "Indica um ID de utilizador.").await;
@@ -7014,10 +7248,17 @@ impl Handler {
                 let Ok(user_id) = raw_user_id.parse::<u64>() else {
                     return respond(ctx, command, "ID de utilizador inválido.").await;
                 };
-                match guild_id.unban(&ctx.http, serenity::all::UserId::new(user_id)).await {
+                match guild_id
+                    .unban(&ctx.http, serenity::all::UserId::new(user_id))
+                    .await
+                {
                     Ok(()) => {
                         // The member is free now; a pending tempban release has nothing left to do.
-                        if let Err(error) = self.store.delete_scheduled_actions_for(&guild_id.to_string(), "unban", &user_id.to_string()) {
+                        if let Err(error) = self.store.delete_scheduled_actions_for(
+                            &guild_id.to_string(),
+                            "unban",
+                            &user_id.to_string(),
+                        ) {
                             tracing::warn!(%error, "pending unban cleanup failed");
                         }
                         "User unbanned.".to_string()
@@ -7029,12 +7270,20 @@ impl Handler {
                 }
             }
             "purge" => {
-                let raw_count = command.data.options.iter().find_map(|option| match option.value {
-                    CommandDataOptionValue::Integer(value) if option.name == "count" => Some(value),
-                    _ => None,
-                }).unwrap_or(0);
+                let raw_count = command
+                    .data
+                    .options
+                    .iter()
+                    .find_map(|option| match option.value {
+                        CommandDataOptionValue::Integer(value) if option.name == "count" => {
+                            Some(value)
+                        }
+                        _ => None,
+                    })
+                    .unwrap_or(0);
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "This command can only be used in a server.").await;
+                    return respond(ctx, command, "This command can only be used in a server.")
+                        .await;
                 };
                 let decision = moderation_decision(
                     &self.store,
@@ -7047,7 +7296,10 @@ impl Handler {
                     return respond(ctx, command, &decision.explanation).await;
                 }
                 let count = decision.effective_count.unwrap_or(1) as u8;
-                let messages = command.channel_id.messages(&ctx.http, serenity::all::GetMessages::new().limit(count)).await?;
+                let messages = command
+                    .channel_id
+                    .messages(&ctx.http, serenity::all::GetMessages::new().limit(count))
+                    .await?;
                 if messages.is_empty() {
                     "No messages found to delete.".to_string()
                 } else {
@@ -7058,12 +7310,19 @@ impl Handler {
             }
             "tempban" | "softban" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
-                let Some(target) = command.data.options.iter().find_map(|option| match option.value {
-                    CommandDataOptionValue::User(user) => Some(user),
-                    _ => None,
-                }) else {
+                let Some(target) =
+                    command
+                        .data
+                        .options
+                        .iter()
+                        .find_map(|option| match option.value {
+                            CommandDataOptionValue::User(user) => Some(user),
+                            _ => None,
+                        })
+                else {
                     return respond(ctx, command, "Indica um membro.").await;
                 };
                 let reason = option_string(command, "reason").unwrap_or("");
@@ -7079,43 +7338,89 @@ impl Handler {
                 }
                 // Refuse a bad duration before the member is touched; only tempban carries one.
                 let tempban_delay = if command.data.name == "tempban" {
-                    let Some(delay) = parse_duration(option_string(command, "duration").unwrap_or_default()) else {
+                    let Some(delay) =
+                        parse_duration(option_string(command, "duration").unwrap_or_default())
+                    else {
                         return respond(ctx, command, "Duração inválida. Usa 10m, 2h ou 1d.").await;
                     };
                     Some(delay)
                 } else {
                     None
                 };
-                let reason = if reason.trim().is_empty() { "No reason provided" } else { reason };
+                let reason = if reason.trim().is_empty() {
+                    "No reason provided"
+                } else {
+                    reason
+                };
                 let action = guild_id.ban_with_reason(&ctx.http, target, 0, reason).await;
                 if let Err(error) = action {
                     tracing::warn!(%error, action = %command.data.name, "ban action failed");
-                    return respond(ctx, command, "Nao foi possivel executar o ban; confirma as permissoes e a hierarquia.").await;
+                    return respond(
+                        ctx,
+                        command,
+                        "Nao foi possivel executar o ban; confirma as permissoes e a hierarquia.",
+                    )
+                    .await;
                 }
                 if let Some(delay) = tempban_delay {
-                    let case_id = self.store.record_case(&guild_id.to_string(), "tempban", &target.to_string(), &command.user.id.to_string(), reason, Some(delay))?;
-                    self.store.replace_scheduled_unban(&guild_id.to_string(), &target.to_string(), chrono::Utc::now().timestamp_millis() + delay, case_id)?;
-                    format!("Tempban completed as case #{case_id} for <@{}>; expires in {}.", target, format_duration(delay))
+                    let case_id = self.store.record_case(
+                        &guild_id.to_string(),
+                        "tempban",
+                        &target.to_string(),
+                        &command.user.id.to_string(),
+                        reason,
+                        Some(delay),
+                    )?;
+                    self.store.replace_scheduled_unban(
+                        &guild_id.to_string(),
+                        &target.to_string(),
+                        chrono::Utc::now().timestamp_millis() + delay,
+                        case_id,
+                    )?;
+                    format!(
+                        "Tempban completed as case #{case_id} for <@{}>; expires in {}.",
+                        target,
+                        format_duration(delay)
+                    )
                 } else {
                     let _ = guild_id.unban(&ctx.http, target).await;
-                    let case_id = self.store.record_case(&guild_id.to_string(), "softban", &target.to_string(), &command.user.id.to_string(), reason, None)?;
+                    let case_id = self.store.record_case(
+                        &guild_id.to_string(),
+                        "softban",
+                        &target.to_string(),
+                        &command.user.id.to_string(),
+                        reason,
+                        None,
+                    )?;
                     format!("Softban completed as case #{case_id} for <@{}>.", target)
                 }
             }
             "kick" | "ban" | "timeout" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
-                let Some(target) = command.data.options.iter().find_map(|option| match &option.value {
-                    CommandDataOptionValue::User(user) => Some(*user),
-                    _ => None,
-                }) else {
+                let Some(target) =
+                    command
+                        .data
+                        .options
+                        .iter()
+                        .find_map(|option| match &option.value {
+                            CommandDataOptionValue::User(user) => Some(*user),
+                            _ => None,
+                        })
+                else {
                     return respond(ctx, command, "Indica um membro.").await;
                 };
-                let reason = command.data.options.iter().find_map(|option| match &option.value {
-                    CommandDataOptionValue::String(value) => Some(value.as_str()),
-                    _ => None,
-                }).unwrap_or("");
+                let reason = command
+                    .data
+                    .options
+                    .iter()
+                    .find_map(|option| match &option.value {
+                        CommandDataOptionValue::String(value) => Some(value.as_str()),
+                        _ => None,
+                    })
+                    .unwrap_or("");
                 let decision = moderation_decision(
                     &self.store,
                     &guild_id.to_string(),
@@ -7126,46 +7431,91 @@ impl Handler {
                 if !decision.allowed {
                     return respond(ctx, command, &decision.explanation).await;
                 }
-                let reason = if reason.trim().is_empty() { "No reason provided" } else { reason };
+                let reason = if reason.trim().is_empty() {
+                    "No reason provided"
+                } else {
+                    reason
+                };
                 let action = if command.data.name == "kick" {
                     guild_id.kick_with_reason(&ctx.http, target, reason).await
                 } else if command.data.name == "ban" {
                     guild_id.ban_with_reason(&ctx.http, target, 0, reason).await
                 } else {
-                    let seconds = command.data.options.iter().find_map(|option| match option.value {
-                        CommandDataOptionValue::Integer(value) => Some(value),
-                        _ => None,
-                    }).unwrap_or(600).clamp(1, 28 * 24 * 60 * 60);
-                    let until = (chrono::Utc::now() + chrono::Duration::seconds(seconds)).to_rfc3339();
-                    guild_id.edit_member(&ctx.http, target, serenity::all::EditMember::new().disable_communication_until(until)).await.map(|_| ())
+                    let seconds = command
+                        .data
+                        .options
+                        .iter()
+                        .find_map(|option| match option.value {
+                            CommandDataOptionValue::Integer(value) => Some(value),
+                            _ => None,
+                        })
+                        .unwrap_or(600)
+                        .clamp(1, 28 * 24 * 60 * 60);
+                    let until =
+                        (chrono::Utc::now() + chrono::Duration::seconds(seconds)).to_rfc3339();
+                    guild_id
+                        .edit_member(
+                            &ctx.http,
+                            target,
+                            serenity::all::EditMember::new().disable_communication_until(until),
+                        )
+                        .await
+                        .map(|_| ())
                 };
                 match action {
                     Ok(()) => {
-                        let case_id = self.store.record_case(&guild_id.to_string(), &command.data.name, &target.to_string(), &command.user.id.to_string(), reason, None)?;
+                        let case_id = self.store.record_case(
+                            &guild_id.to_string(),
+                            &command.data.name,
+                            &target.to_string(),
+                            &command.user.id.to_string(),
+                            reason,
+                            None,
+                        )?;
                         if command.data.name == "ban" {
                             // A permanent ban outlives any pending tempban release.
-                            self.store.delete_scheduled_actions_for(&guild_id.to_string(), "unban", &target.to_string())?;
+                            self.store.delete_scheduled_actions_for(
+                                &guild_id.to_string(),
+                                "unban",
+                                &target.to_string(),
+                            )?;
                         }
-                        format!("Action {} completed as case #{case_id} for <@{}>.", command.data.name, target)
+                        format!(
+                            "Action {} completed as case #{case_id} for <@{}>.",
+                            command.data.name, target
+                        )
                     }
                     Err(error) => {
                         tracing::warn!(%error, action = %command.data.name, "discord moderation action failed");
-                        "Unable to perform the action; check permissions and role hierarchy.".to_string()
+                        "Unable to perform the action; check permissions and role hierarchy."
+                            .to_string()
                     }
                 }
             }
             "afk" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
-                let reason = command.data.options.iter().find_map(|option| match &option.value {
-                    CommandDataOptionValue::String(value) => Some(value.as_str()),
-                    _ => None,
-                });
+                let reason = command
+                    .data
+                    .options
+                    .iter()
+                    .find_map(|option| match &option.value {
+                        CommandDataOptionValue::String(value) => Some(value.as_str()),
+                        _ => None,
+                    });
                 if let Some(reason) = reason.filter(|value| !value.trim().is_empty()) {
-                    self.store.set_afk(&guild_id.to_string(), &command.user.id.to_string(), reason)?;
+                    self.store.set_afk(
+                        &guild_id.to_string(),
+                        &command.user.id.to_string(),
+                        reason,
+                    )?;
                     format!("AFK status set: {reason}")
-                } else if self.store.clear_afk(&guild_id.to_string(), &command.user.id.to_string())? {
+                } else if self
+                    .store
+                    .clear_afk(&guild_id.to_string(), &command.user.id.to_string())?
+                {
                     "AFK status removed.".to_string()
                 } else {
                     "You did not have an AFK status set.".to_string()
@@ -7173,7 +7523,8 @@ impl Handler {
             }
             "remind" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 let guild_text = guild_id.to_string();
                 if !feature_enabled(&self.store, &guild_text, "utility.reminders", None) {
@@ -7209,11 +7560,19 @@ impl Handler {
                 );
                 if !decision.allowed {
                     let message = match decision.reason_code {
-                        "invalid_timezone" => "The server reminder timezone is invalid; ask an administrator to choose a supported UTC offset.",
-                        "recurring_disabled" => "Recurring reminders are disabled in this server's dashboard.",
+                        "invalid_timezone" => {
+                            "The server reminder timezone is invalid; ask an administrator to choose a supported UTC offset."
+                        }
+                        "recurring_disabled" => {
+                            "Recurring reminders are disabled in this server's dashboard."
+                        }
                         "invalid_repeat" => "Choose daily or weekly for repeat.",
-                        "delay_exceeds_limit" => "That reminder is beyond the server's configured maximum delay.",
-                        "text_exceeds_limit" => "The reminder is longer than the server's configured limit.",
+                        "delay_exceeds_limit" => {
+                            "That reminder is beyond the server's configured maximum delay."
+                        }
+                        "text_exceeds_limit" => {
+                            "The reminder is longer than the server's configured limit."
+                        }
                         _ => "That reminder cannot be scheduled with the current server policy.",
                     };
                     return respond(ctx, command, message).await;
@@ -7245,16 +7604,27 @@ impl Handler {
                     format!("Reminder #{id} scheduled.")
                 }
             }
-            "birthday-set" => return member_privacy::birthday_prompt(&self.store, ctx, command).await,
+            "birthday-set" => {
+                return member_privacy::birthday_prompt(&self.store, ctx, command).await;
+            }
             "birthday-remove" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "This command can only be used in a server.").await;
+                    return respond(ctx, command, "This command can only be used in a server.")
+                        .await;
                 };
                 let guild_text = guild_id.to_string();
                 if !feature_enabled(&self.store, &guild_text, "community.birthdays", None) {
-                    return respond(ctx, command, "Birthdays are disabled in this server. Enable them in the dashboard.").await;
+                    return respond(
+                        ctx,
+                        command,
+                        "Birthdays are disabled in this server. Enable them in the dashboard.",
+                    )
+                    .await;
                 }
-                if self.store.remove_birthday(&guild_text, &command.user.id.to_string())? {
+                if self
+                    .store
+                    .remove_birthday(&guild_text, &command.user.id.to_string())?
+                {
                     "Your birthday was removed.".to_string()
                 } else {
                     "You do not have a birthday saved in this server.".to_string()
@@ -7262,65 +7632,137 @@ impl Handler {
             }
             "tag" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
-                if !feature_enabled(&self.store, &guild_id.to_string(), "management.custom_commands", None) {
+                if !feature_enabled(
+                    &self.store,
+                    &guild_id.to_string(),
+                    "management.custom_commands",
+                    None,
+                ) {
                     return respond(ctx, command, "Custom commands are disabled in this server. Enable them in the dashboard.").await;
                 }
-                let name = option_string(command, "name").unwrap_or_default().to_lowercase();
+                let name = option_string(command, "name")
+                    .unwrap_or_default()
+                    .to_lowercase();
                 match self.store.get_tag(&guild_id.to_string(), &name)? {
-                    Some(tag) => return respond_raw(ctx,command,&tag.content.replace("{user}", &format!("<@{}>", command.user.id))).await,
+                    Some(tag) => {
+                        return respond_raw(
+                            ctx,
+                            command,
+                            &tag.content
+                                .replace("{user}", &format!("<@{}>", command.user.id)),
+                        )
+                        .await;
+                    }
                     None => "Tag not found.".to_string(),
                 }
             }
             "tags" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
-                if !feature_enabled(&self.store, &guild_id.to_string(), "management.custom_commands", None) {
+                if !feature_enabled(
+                    &self.store,
+                    &guild_id.to_string(),
+                    "management.custom_commands",
+                    None,
+                ) {
                     return respond(ctx, command, "Custom commands are disabled in this server. Enable them in the dashboard.").await;
                 }
-                let max_tags = setting_u64(&self.store, &guild_id.to_string(), "management.custom_commands.max_tags", 100).clamp(1, 100) as u32;
+                let max_tags = setting_u64(
+                    &self.store,
+                    &guild_id.to_string(),
+                    "management.custom_commands.max_tags",
+                    100,
+                )
+                .clamp(1, 100) as u32;
                 let names = self.store.list_tags(&guild_id.to_string(), max_tags)?;
-                if names.is_empty() { "There are no tags yet.".to_string() } else { return respond_raw(ctx,command,&names.join(", ")).await; }
+                if names.is_empty() {
+                    "There are no tags yet.".to_string()
+                } else {
+                    return respond_raw(ctx, command, &names.join(", ")).await;
+                }
             }
             "tag-set" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 let guild_text = guild_id.to_string();
                 if !feature_enabled(&self.store, &guild_text, "management.custom_commands", None) {
                     return respond(ctx, command, "Custom commands are disabled in this server. Enable them in the dashboard.").await;
                 }
-                let name = option_string(command, "name").unwrap_or_default().trim().to_lowercase();
+                let name = option_string(command, "name")
+                    .unwrap_or_default()
+                    .trim()
+                    .to_lowercase();
                 let content = option_string(command, "content").unwrap_or_default();
-                let max_response_length = setting_u64(&self.store, &guild_text, "management.custom_commands.max_response_length", 1_000).clamp(1, 2_000) as usize;
-                if !(1..=32).contains(&name.len()) || content.is_empty() || content.len() > max_response_length {
+                let max_response_length = setting_u64(
+                    &self.store,
+                    &guild_text,
+                    "management.custom_commands.max_response_length",
+                    1_000,
+                )
+                .clamp(1, 2_000) as usize;
+                if !(1..=32).contains(&name.len())
+                    || content.is_empty()
+                    || content.len() > max_response_length
+                {
                     return respond(ctx, command, "Nome ou conteúdo inválido.").await;
                 }
                 let existing = self.store.get_tag(&guild_text, &name)?.is_some();
-                let max_tags = setting_u64(&self.store, &guild_text, "management.custom_commands.max_tags", 100).clamp(1, 100) as u32;
-                if !existing && self.store.list_tags(&guild_text, max_tags.saturating_add(1))?.len() as u64 >= max_tags as u64 {
-                    return respond(ctx, command, "This server has reached its custom command limit.").await;
+                let max_tags = setting_u64(
+                    &self.store,
+                    &guild_text,
+                    "management.custom_commands.max_tags",
+                    100,
+                )
+                .clamp(1, 100) as u32;
+                if !existing
+                    && self
+                        .store
+                        .list_tags(&guild_text, max_tags.saturating_add(1))?
+                        .len() as u64
+                        >= max_tags as u64
+                {
+                    return respond(
+                        ctx,
+                        command,
+                        "This server has reached its custom command limit.",
+                    )
+                    .await;
                 }
-                self.store.upsert_tag(&guild_text, &name, content, &command.user.id.to_string())?;
+                self.store
+                    .upsert_tag(&guild_text, &name, content, &command.user.id.to_string())?;
                 format!("Tag `{name}` saved.")
             }
             "tag-delete" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 let guild_text = guild_id.to_string();
                 if !feature_enabled(&self.store, &guild_text, "management.custom_commands", None) {
                     return respond(ctx, command, "Custom commands are disabled in this server. Enable them in the dashboard.").await;
                 }
-                let name = option_string(command, "name").unwrap_or_default().trim().to_lowercase();
-                if self.store.delete_tag(&guild_text, &name)? { format!("Tag `{name}` deleted.") } else { "Tag not found.".to_string() }
+                let name = option_string(command, "name")
+                    .unwrap_or_default()
+                    .trim()
+                    .to_lowercase();
+                if self.store.delete_tag(&guild_text, &name)? {
+                    format!("Tag `{name}` deleted.")
+                } else {
+                    "Tag not found.".to_string()
+                }
             }
             "rank" => return self.send_rank_card(ctx, command).await,
             "leaderboard" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 let guild_text = guild_id.to_string();
                 if !feature_enabled(&self.store, &guild_text, "community.leaderboard", None) {
@@ -7359,7 +7801,12 @@ impl Handler {
                 });
                 let decision = evaluate_leaderboard(&policy, entries);
                 if decision.entries.is_empty() && any_rows {
-                    return respond_raw(ctx, command, member_privacy::nobody_visible_text(&command.locale)).await;
+                    return respond_raw(
+                        ctx,
+                        command,
+                        member_privacy::nobody_visible_text(&command.locale),
+                    )
+                    .await;
                 } else if decision.entries.is_empty() {
                     "No eligible XP data yet.".to_string()
                 } else {
@@ -7368,13 +7815,21 @@ impl Handler {
             }
             "achievements" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "This command can only be used in a server.").await;
+                    return respond(ctx, command, "This command can only be used in a server.")
+                        .await;
                 };
                 let guild_text = guild_id.to_string();
                 if !feature_enabled(&self.store, &guild_text, "community.achievements", None) {
-                    return respond(ctx, command, "Achievements are disabled in this server. Enable them in the dashboard.").await;
+                    return respond(
+                        ctx,
+                        command,
+                        "Achievements are disabled in this server. Enable them in the dashboard.",
+                    )
+                    .await;
                 }
-                let xp = self.store.level_for(&guild_text, &command.user.id.to_string())?;
+                let xp = self
+                    .store
+                    .level_for(&guild_text, &command.user.id.to_string())?;
                 let mut unlocked = Vec::new();
                 for milestone in evaluate_achievements(
                     &achievement_policy_for_store(&self.store, &guild_text),
@@ -7387,46 +7842,110 @@ impl Handler {
                         milestone.key,
                         milestone.threshold,
                         at,
-                    )? { unlocked.push(AchievementRecord { guild_id: guild_text.clone(), user_id: command.user.id.to_string(), achievement_key: milestone.key.into(), threshold: milestone.threshold, unlocked_at: at }); }
+                    )? {
+                        unlocked.push(AchievementRecord {
+                            guild_id: guild_text.clone(),
+                            user_id: command.user.id.to_string(),
+                            achievement_key: milestone.key.into(),
+                            threshold: milestone.threshold,
+                            unlocked_at: at,
+                        });
+                    }
                 }
                 let user = command.user.id.to_string();
                 let now = Utc::now().timestamp();
-                if command.member.as_ref().is_some_and(|member| member.premium_since.is_some()) {
-                    let _ = self.store.record_achievement_event(&guild_text, &user, "boost", "boost");
+                if command
+                    .member
+                    .as_ref()
+                    .is_some_and(|member| member.premium_since.is_some())
+                {
+                    let _ =
+                        self.store
+                            .record_achievement_event(&guild_text, &user, "boost", "boost");
                 }
-                unlocked.extend(self.store.sync_activity_achievements(&guild_text,&user,now)?);
-                self.send_achievement_unlocks(ctx, guild_id, command.user.id, unlocked, Some(command.channel_id)).await;
-                let rows = self.store.achievement_progress(&guild_text,&user,now)?;
-                let name = command.user.global_name.as_deref().unwrap_or(&command.user.name);
-                let token = self.store.create_achievement_link(&guild_text,&user,name,&command.user.static_face(),now)?;
-                let mut guild_name = self.store.get_setting(&guild_text,"community.achievements.guild_name")?.unwrap_or_default();
-                if let Ok(Ok(guild)) = tokio::time::timeout(Duration::from_secs(2),guild_id.to_partial_guild(&ctx.http)).await {
-                    self.store.set_setting(&guild_text,"community.achievements.guild_name",&guild.name)?;
+                unlocked.extend(
+                    self.store
+                        .sync_activity_achievements(&guild_text, &user, now)?,
+                );
+                self.send_achievement_unlocks(
+                    ctx,
+                    guild_id,
+                    command.user.id,
+                    unlocked,
+                    Some(command.channel_id),
+                )
+                .await;
+                let rows = self.store.achievement_progress(&guild_text, &user, now)?;
+                let name = command
+                    .user
+                    .global_name
+                    .as_deref()
+                    .unwrap_or(&command.user.name);
+                let token = self.store.create_achievement_link(
+                    &guild_text,
+                    &user,
+                    name,
+                    &command.user.static_face(),
+                    now,
+                )?;
+                let mut guild_name = self
+                    .store
+                    .get_setting(&guild_text, "community.achievements.guild_name")?
+                    .unwrap_or_default();
+                if let Ok(Ok(guild)) = tokio::time::timeout(
+                    Duration::from_secs(2),
+                    guild_id.to_partial_guild(&ctx.http),
+                )
+                .await
+                {
+                    self.store.set_setting(
+                        &guild_text,
+                        "community.achievements.guild_name",
+                        &guild.name,
+                    )?;
                     guild_name = guild.name;
                 }
-                let (personal,list) = achievement_card::button_labels(&command.locale);
-                let locale = if command.locale.starts_with("pt") {"pt"} else {"en"};
-                let base = format!("https://vozen.org/panel/helper-tracker/#/achievements/{guild_text}");
-                let caption = format!("{personal} · {xp} XP");
-                let mut response = EditInteractionResponse::new().allowed_mentions(CreateAllowedMentions::new()).components(vec![CreateActionRow::Buttons(vec![
-                    CreateButton::new_link(format!("{base}/{token}?lang={locale}")).label(personal),
-                    CreateButton::new_link(format!("{base}?lang={locale}")).label(list),
-                ])]);
-                if let Some(png) = achievement_card::image(&command.user,rows,&guild_name,&command.locale).await {
-                    response=response.content("").new_attachment(CreateAttachment::bytes(png,"achievements.png").description(&caption));
+                let (personal, list) = achievement_card::button_labels(&command.locale);
+                let locale = if command.locale.starts_with("pt") {
+                    "pt"
                 } else {
-                    response=response.content(&caption);
+                    "en"
+                };
+                let base =
+                    format!("https://vozen.org/panel/helper-tracker/#/achievements/{guild_text}");
+                let caption = format!("{personal} · {xp} XP");
+                let mut response = EditInteractionResponse::new()
+                    .allowed_mentions(CreateAllowedMentions::new())
+                    .components(vec![CreateActionRow::Buttons(vec![
+                        CreateButton::new_link(format!("{base}/{token}?lang={locale}"))
+                            .label(personal),
+                        CreateButton::new_link(format!("{base}?lang={locale}")).label(list),
+                    ])]);
+                if let Some(png) =
+                    achievement_card::image(&command.user, rows, &guild_name, &command.locale).await
+                {
+                    response = response.content("").new_attachment(
+                        CreateAttachment::bytes(png, "achievements.png").description(&caption),
+                    );
+                } else {
+                    response = response.content(&caption);
                 }
-                command.edit_response(ctx,response).await?;
+                command.edit_response(ctx, response).await?;
                 return Ok(());
             }
             "search" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "This command can only be used in a server.").await;
+                    return respond(ctx, command, "This command can only be used in a server.")
+                        .await;
                 };
                 let guild_text = guild_id.to_string();
                 if !feature_enabled(&self.store, &guild_text, "utility.search", None) {
-                    return respond(ctx, command, "Search is disabled in this server. Enable it in the dashboard.").await;
+                    return respond(
+                        ctx,
+                        command,
+                        "Search is disabled in this server. Enable it in the dashboard.",
+                    )
+                    .await;
                 }
                 let provider = option_string(command, "provider")
                     .unwrap_or_default()
@@ -7436,16 +7955,47 @@ impl Handler {
                     .unwrap_or_default()
                     .trim()
                     .to_string();
-                let max_results = setting_u64(&self.store, &guild_text, "utility.search.max_results", 5)
-                    .clamp(1, 5) as usize;
+                let max_results =
+                    setting_u64(&self.store, &guild_text, "utility.search.max_results", 5)
+                        .clamp(1, 5) as usize;
                 if query.is_empty() || query.len() > 128 {
-                    return respond(ctx, command, "Search text must contain between 1 and 128 characters.").await;
+                    return respond(
+                        ctx,
+                        command,
+                        "Search text must contain between 1 and 128 characters.",
+                    )
+                    .await;
                 }
-                let wikipedia = setting_bool(&self.store, &guild_text, "utility.search.allow_wikipedia", true);
-                let anilist = setting_bool(&self.store, &guild_text, "utility.search.allow_anilist", true);
-                let bluesky = setting_bool(&self.store, &guild_text, "utility.search.allow_bluesky", true);
-                let youtube = setting_bool(&self.store, &guild_text, "utility.search.allow_youtube", true);
-                let twitch = setting_bool(&self.store, &guild_text, "utility.search.allow_twitch", true);
+                let wikipedia = setting_bool(
+                    &self.store,
+                    &guild_text,
+                    "utility.search.allow_wikipedia",
+                    true,
+                );
+                let anilist = setting_bool(
+                    &self.store,
+                    &guild_text,
+                    "utility.search.allow_anilist",
+                    true,
+                );
+                let bluesky = setting_bool(
+                    &self.store,
+                    &guild_text,
+                    "utility.search.allow_bluesky",
+                    true,
+                );
+                let youtube = setting_bool(
+                    &self.store,
+                    &guild_text,
+                    "utility.search.allow_youtube",
+                    true,
+                );
+                let twitch = setting_bool(
+                    &self.store,
+                    &guild_text,
+                    "utility.search.allow_twitch",
+                    true,
+                );
                 let search_config = serde_json::json!({
                     "maxResults": max_results,
                     "allowWikipedia": wikipedia,
@@ -7459,7 +8009,9 @@ impl Handler {
                     return respond(ctx, command, &decision.explanation).await;
                 }
                 let max_results = decision.max_results;
-                let http = HttpClient::builder().timeout(Duration::from_secs(15)).build()?;
+                let http = HttpClient::builder()
+                    .timeout(Duration::from_secs(15))
+                    .build()?;
                 match provider.as_str() {
                     "youtube" if youtube => {
                         let Some(client) = self.youtube.as_ref() else {
@@ -7600,7 +8152,8 @@ impl Handler {
             }
             "serverstats" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 let guild_text = guild_id.to_string();
                 if !feature_enabled(&self.store, &guild_text, "insights.stats", None) {
@@ -7611,30 +8164,33 @@ impl Handler {
                     )
                     .await;
                 }
-                let window_days = setting_u64(
-                    &self.store,
-                    &guild_text,
-                    "insights.stats.window_days",
-                    7,
-                )
-                .clamp(1, 30) as u32;
+                let window_days =
+                    setting_u64(&self.store, &guild_text, "insights.stats.window_days", 7)
+                        .clamp(1, 30) as u32;
                 let rows = self.store.stats_for(&guild_text, window_days)?;
                 let messages: i64 = rows.iter().map(|(_, messages, _, _)| messages).sum();
-                format!("Messages recorded in the last {} days: {}.", rows.len(), messages)
+                format!(
+                    "Messages recorded in the last {} days: {}.",
+                    rows.len(),
+                    messages
+                )
             }
             "crypto" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "This command can only be used in a server.").await;
+                    return respond(ctx, command, "This command can only be used in a server.")
+                        .await;
                 };
                 let guild_text = guild_id.to_string();
                 if !feature_enabled(&self.store, &guild_text, "web3.crypto_queries", None) {
-                    return respond(ctx, command, "Crypto queries are disabled in this server. Enable them in the dashboard.").await;
+                    return respond(
+                        ctx,
+                        command,
+                        "Crypto queries are disabled in this server. Enable them in the dashboard.",
+                    )
+                    .await;
                 }
-                let configured_coins = setting_string(
-                    &self.store,
-                    &guild_text,
-                    "web3_crypto_queries.coin_ids",
-                );
+                let configured_coins =
+                    setting_string(&self.store, &guild_text, "web3_crypto_queries.coin_ids");
                 let coins = option_string(command, "coins")
                     .map(ToOwned::to_owned)
                     .or(configured_coins)
@@ -7653,22 +8209,31 @@ impl Handler {
                 )
                 .clamp(1, 10) as usize;
                 if ids.is_empty() || ids.len() > max_results {
-                    return respond(ctx, command, "Choose between 1 and 10 CoinGecko coin IDs, separated by commas.").await;
+                    return respond(
+                        ctx,
+                        command,
+                        "Choose between 1 and 10 CoinGecko coin IDs, separated by commas.",
+                    )
+                    .await;
                 }
-                let configured_currency = setting_string(
-                    &self.store,
-                    &guild_text,
-                    "web3_crypto_queries.currency",
-                );
+                let configured_currency =
+                    setting_string(&self.store, &guild_text, "web3_crypto_queries.currency");
                 let currency = option_string(command, "currency")
                     .map(ToOwned::to_owned)
                     .or(configured_currency)
                     .unwrap_or_else(|| "usd".into());
                 let Some(client) = self.coingecko.as_ref() else {
-                    return respond(ctx, command, "The CoinGecko provider is not available right now.").await;
+                    return respond(
+                        ctx,
+                        command,
+                        "The CoinGecko provider is not available right now.",
+                    )
+                    .await;
                 };
                 match client.quotes(&ids, &currency).await {
-                    Ok(quotes) if quotes.is_empty() => "No price data was found for those CoinGecko IDs.".to_string(),
+                    Ok(quotes) if quotes.is_empty() => {
+                        "No price data was found for those CoinGecko IDs.".to_string()
+                    }
                     Ok(quotes) => format_crypto_quotes(&quotes),
                     Err(error) => {
                         warn!(%error, guild_id = %guild_text, "CoinGecko query failed");
@@ -7678,17 +8243,20 @@ impl Handler {
             }
             "gas" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "This command can only be used in a server.").await;
+                    return respond(ctx, command, "This command can only be used in a server.")
+                        .await;
                 };
                 let guild_text = guild_id.to_string();
                 if !feature_enabled(&self.store, &guild_text, "web3.gas_tracker", None) {
-                    return respond(ctx, command, "Gas tracking is disabled in this server. Enable it in the dashboard.").await;
+                    return respond(
+                        ctx,
+                        command,
+                        "Gas tracking is disabled in this server. Enable it in the dashboard.",
+                    )
+                    .await;
                 }
-                let configured_network = setting_string(
-                    &self.store,
-                    &guild_text,
-                    "web3.gas_tracker.network",
-                );
+                let configured_network =
+                    setting_string(&self.store, &guild_text, "web3.gas_tracker.network");
                 let network = option_string(command, "network")
                     .or(configured_network.as_deref())
                     .unwrap_or("ethereum");
@@ -7702,14 +8270,27 @@ impl Handler {
             }
             "emojis" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "This command can only be used in a server.").await;
+                    return respond(ctx, command, "This command can only be used in a server.")
+                        .await;
                 };
                 let guild_text = guild_id.to_string();
                 if !feature_enabled(&self.store, &guild_text, "utility.emojis", None) {
-                    return respond(ctx, command, "Emoji inventory is disabled in this server. Enable it in the dashboard.").await;
+                    return respond(
+                        ctx,
+                        command,
+                        "Emoji inventory is disabled in this server. Enable it in the dashboard.",
+                    )
+                    .await;
                 }
-                let max_entries = setting_u64(&self.store, &guild_text, "utility.emojis.max_entries", 50).clamp(1, 100) as usize;
-                let animated_only = setting_bool(&self.store, &guild_text, "utility.emojis.animated_only", false);
+                let max_entries =
+                    setting_u64(&self.store, &guild_text, "utility.emojis.max_entries", 50)
+                        .clamp(1, 100) as usize;
+                let animated_only = setting_bool(
+                    &self.store,
+                    &guild_text,
+                    "utility.emojis.animated_only",
+                    false,
+                );
                 let emojis = guild_id.emojis(&ctx.http).await?;
                 let total_count = emojis.len() as u64;
                 let animated_count = emojis.iter().filter(|emoji| emoji.animated).count() as u64;
@@ -7720,21 +8301,56 @@ impl Handler {
                 let decision = evaluate_emojis(&emoji_config, total_count, animated_count);
                 let max_entries = decision.max_entries;
                 let animated_only = decision.animated_only;
-                if emojis.is_empty() { "No custom emojis are configured in this server.".to_string() } else {
-                    let rows = emojis.into_iter().filter(|emoji| !animated_only || emoji.animated).take(max_entries).map(|emoji| format!("{} `<:{}:{}>`", if emoji.animated { "🎞️" } else { "😀" }, emoji.name, emoji.id)).collect::<Vec<_>>();
-                    if rows.is_empty() { "No emojis match the current inventory filters.".to_string() } else { rows.join("\n") }
+                if emojis.is_empty() {
+                    "No custom emojis are configured in this server.".to_string()
+                } else {
+                    let rows = emojis
+                        .into_iter()
+                        .filter(|emoji| !animated_only || emoji.animated)
+                        .take(max_entries)
+                        .map(|emoji| {
+                            format!(
+                                "{} `<:{}:{}>`",
+                                if emoji.animated { "🎞️" } else { "😀" },
+                                emoji.name,
+                                emoji.id
+                            )
+                        })
+                        .collect::<Vec<_>>();
+                    if rows.is_empty() {
+                        "No emojis match the current inventory filters.".to_string()
+                    } else {
+                        rows.join("\n")
+                    }
                 }
             }
             "invites" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "This command can only be used in a server.").await;
+                    return respond(ctx, command, "This command can only be used in a server.")
+                        .await;
                 };
                 let guild_text = guild_id.to_string();
                 if !feature_enabled(&self.store, &guild_text, "management.invite_tracker", None) {
-                    return respond(ctx, command, "Invite tracking is disabled in this server. Enable it in the dashboard.").await;
+                    return respond(
+                        ctx,
+                        command,
+                        "Invite tracking is disabled in this server. Enable it in the dashboard.",
+                    )
+                    .await;
                 }
-                let max_entries = setting_u64(&self.store, &guild_text, "management.invite_tracker.max_entries", 10).clamp(1, 50) as usize;
-                let include_inviter = setting_bool(&self.store, &guild_text, "management.invite_tracker.include_inviter", true);
+                let max_entries = setting_u64(
+                    &self.store,
+                    &guild_text,
+                    "management.invite_tracker.max_entries",
+                    10,
+                )
+                .clamp(1, 50) as usize;
+                let include_inviter = setting_bool(
+                    &self.store,
+                    &guild_text,
+                    "management.invite_tracker.include_inviter",
+                    true,
+                );
                 let mut invites = guild_id.invites(&ctx.http).await?;
                 invites.sort_by_key(|invite| std::cmp::Reverse(invite.uses));
                 let invite_config = serde_json::json!({
@@ -7744,25 +8360,41 @@ impl Handler {
                 let decision = evaluate_invite_tracker(&invite_config, invites.len() as u64);
                 let max_entries = decision.max_entries;
                 let include_inviter = decision.include_inviter;
-                let invite_text = if invites.is_empty() { "No active invites were found. The bot needs Manage Server to read them.".to_string() } else {
+                let invite_text = if invites.is_empty() {
+                    "No active invites were found. The bot needs Manage Server to read them."
+                        .to_string()
+                } else {
                     invites
                         .into_iter()
                         .take(max_entries)
                         .map(|invite| {
-                            let inviter = invite.inviter.map(|user| user.name).unwrap_or_else(|| private_replies::current_text("Discord system"));
-                            private_replies::current_text(&if include_inviter { format!("`{}` — {} uses — {}", invite.code, invite.uses, inviter) } else { format!("`{}` — {} uses", invite.code, invite.uses) })
+                            let inviter = invite
+                                .inviter
+                                .map(|user| user.name)
+                                .unwrap_or_else(|| private_replies::current_text("Discord system"));
+                            private_replies::current_text(&if include_inviter {
+                                format!("`{}` — {} uses — {}", invite.code, invite.uses, inviter)
+                            } else {
+                                format!("`{}` — {} uses", invite.code, invite.uses)
+                            })
                         })
                         .collect::<Vec<_>>()
                         .join("\n")
                 };
-                let invite_text=private_replies::current_text(&invite_text);
-                let tracked = self.store.invite_attribution_summary(&guild_text, max_entries as u32)?;
+                let invite_text = private_replies::current_text(&invite_text);
+                let tracked = self
+                    .store
+                    .invite_attribution_summary(&guild_text, max_entries as u32)?;
                 if tracked.is_empty() {
                     invite_text
                 } else {
                     let tracked_text = tracked
                         .into_iter()
-                        .map(|(code, joins)| private_replies::current_text(&format!("`{code}` — {joins} attributed join(s)")))
+                        .map(|(code, joins)| {
+                            private_replies::current_text(&format!(
+                                "`{code}` — {joins} attributed join(s)"
+                            ))
+                        })
                         .collect::<Vec<_>>()
                         .join("\n");
                     format!("{invite_text}\n\nTracked joins:\n{tracked_text}")
@@ -7771,34 +8403,52 @@ impl Handler {
             "shop" => return economy_shop::show(&self.store, ctx, command).await,
             "balance" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "This command can only be used in a server.").await;
+                    return respond(ctx, command, "This command can only be used in a server.")
+                        .await;
                 };
                 let guild_text = guild_id.to_string();
                 if !feature_enabled(&self.store, &guild_text, "community.economy", None) {
-                    return respond(ctx, command, "Economy is disabled in this server. Enable it in the dashboard.").await;
+                    return respond(
+                        ctx,
+                        command,
+                        "Economy is disabled in this server. Enable it in the dashboard.",
+                    )
+                    .await;
                 }
-                let account = self.store.economy_account(&guild_text, &command.user.id.to_string())?;
-                let currency = setting_string(&self.store, &guild_text, "community.economy.currency_name")
-                    .unwrap_or_else(|| private_replies::system_word("credits"));
+                let account = self
+                    .store
+                    .economy_account(&guild_text, &command.user.id.to_string())?;
+                let currency =
+                    setting_string(&self.store, &guild_text, "community.economy.currency_name")
+                        .unwrap_or_else(|| private_replies::system_word("credits"));
                 format!("Your balance is **{}** {currency}.", account.balance)
             }
             "daily" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "This command can only be used in a server.").await;
+                    return respond(ctx, command, "This command can only be used in a server.")
+                        .await;
                 };
                 let guild_text = guild_id.to_string();
                 if !feature_enabled(&self.store, &guild_text, "community.economy", None) {
-                    return respond(ctx, command, "Economy is disabled in this server. Enable it in the dashboard.").await;
+                    return respond(
+                        ctx,
+                        command,
+                        "Economy is disabled in this server. Enable it in the dashboard.",
+                    )
+                    .await;
                 }
-                let account = self.store.economy_account(&guild_text, &command.user.id.to_string())?;
+                let account = self
+                    .store
+                    .economy_account(&guild_text, &command.user.id.to_string())?;
                 let economy_config = economy_config_for_store(&self.store, &guild_text);
                 let decision = evaluate_economy(&economy_config, "daily", account.balance, true);
                 if !decision.allowed {
                     return respond(ctx, command, &decision.explanation).await;
                 }
                 let reward = decision.amount;
-                let currency = setting_string(&self.store, &guild_text, "community.economy.currency_name")
-                    .unwrap_or_else(|| private_replies::system_word("credits"));
+                let currency =
+                    setting_string(&self.store, &guild_text, "community.economy.currency_name")
+                        .unwrap_or_else(|| private_replies::system_word("credits"));
                 match self.store.claim_daily(&guild_text, &command.user.id.to_string(), reward)? {
                     Some(account) => format!("Daily reward claimed: **{}** {currency}. Your balance is **{}**.", reward, account.balance),
                     None => "You already claimed your daily reward. Try again after the 24-hour cooldown.".to_string(),
@@ -7806,13 +8456,21 @@ impl Handler {
             }
             "work" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "This command can only be used in a server.").await;
+                    return respond(ctx, command, "This command can only be used in a server.")
+                        .await;
                 };
                 let guild_text = guild_id.to_string();
                 if !feature_enabled(&self.store, &guild_text, "community.economy", None) {
-                    return respond(ctx, command, "Economy is disabled in this server. Enable it in the dashboard.").await;
+                    return respond(
+                        ctx,
+                        command,
+                        "Economy is disabled in this server. Enable it in the dashboard.",
+                    )
+                    .await;
                 }
-                let account = self.store.economy_account(&guild_text, &command.user.id.to_string())?;
+                let account = self
+                    .store
+                    .economy_account(&guild_text, &command.user.id.to_string())?;
                 let economy_config = economy_config_for_store(&self.store, &guild_text);
                 let decision = evaluate_economy(&economy_config, "work", account.balance, true);
                 if !decision.allowed {
@@ -7820,28 +8478,53 @@ impl Handler {
                 }
                 let reward = decision.amount;
                 let cooldown = decision.cooldown_ms as u64;
-                let currency = setting_string(&self.store, &guild_text, "community.economy.currency_name")
-                    .unwrap_or_else(|| private_replies::system_word("credits"));
-                match self.store.claim_economy_reward(&guild_text, &command.user.id.to_string(), "work", reward, cooldown as i64)? {
-                    Some(account) => format!("Work reward claimed: **{}** {currency}. Your balance is **{}**.", reward, account.balance),
-                    None => format!("You are on cooldown. Try work again in about {}.", format_duration(cooldown as i64)),
+                let currency =
+                    setting_string(&self.store, &guild_text, "community.economy.currency_name")
+                        .unwrap_or_else(|| private_replies::system_word("credits"));
+                match self.store.claim_economy_reward(
+                    &guild_text,
+                    &command.user.id.to_string(),
+                    "work",
+                    reward,
+                    cooldown as i64,
+                )? {
+                    Some(account) => format!(
+                        "Work reward claimed: **{}** {currency}. Your balance is **{}**.",
+                        reward, account.balance
+                    ),
+                    None => format!(
+                        "You are on cooldown. Try work again in about {}.",
+                        format_duration(cooldown as i64)
+                    ),
                 }
             }
             "economy-top" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "This command can only be used in a server.").await;
+                    return respond(ctx, command, "This command can only be used in a server.")
+                        .await;
                 };
                 let guild_text = guild_id.to_string();
                 if !feature_enabled(&self.store, &guild_text, "community.economy", None) {
-                    return respond(ctx, command, "Economy is disabled in this server. Enable it in the dashboard.").await;
+                    return respond(
+                        ctx,
+                        command,
+                        "Economy is disabled in this server. Enable it in the dashboard.",
+                    )
+                    .await;
                 }
-                let currency = setting_string(&self.store, &guild_text, "community.economy.currency_name")
-                    .unwrap_or_else(|| private_replies::system_word("credits"));
+                let currency =
+                    setting_string(&self.store, &guild_text, "community.economy.currency_name")
+                        .unwrap_or_else(|| private_replies::system_word("credits"));
                 // Opt-in: only members who chose to appear are listed.
                 let rows = self.store.visible_economy_top(&guild_text, 10)?;
                 let any_rows = !self.store.economy_top(&guild_text, 1)?.is_empty();
                 if rows.is_empty() && any_rows {
-                    return respond_raw(ctx, command, member_privacy::nobody_visible_text(&command.locale)).await;
+                    return respond_raw(
+                        ctx,
+                        command,
+                        member_privacy::nobody_visible_text(&command.locale),
+                    )
+                    .await;
                 } else if rows.is_empty() {
                     "No community balances have been earned yet.".to_string()
                 } else {
@@ -7850,43 +8533,85 @@ impl Handler {
                         format!("**{}\.** <@{}> — **{}** {}", index + 1, user_id, balance, currency)
                     }).collect::<Vec<_>>().join("\n")
                     */
-                    rows.into_iter().enumerate().map(|(index, (user_id, balance))| {
-                        format!("**{}.** <@{}> - **{}** {}", index + 1, user_id, balance, currency)
-                    }).collect::<Vec<_>>().join("\n")
+                    rows.into_iter()
+                        .enumerate()
+                        .map(|(index, (user_id, balance))| {
+                            format!(
+                                "**{}.** <@{}> - **{}** {}",
+                                index + 1,
+                                user_id,
+                                balance,
+                                currency
+                            )
+                        })
+                        .collect::<Vec<_>>()
+                        .join("\n")
                 }
             }
             "temp-channel" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "This command can only be used in a server.").await;
+                    return respond(ctx, command, "This command can only be used in a server.")
+                        .await;
                 };
                 let guild_text = guild_id.to_string();
                 if !feature_enabled(&self.store, &guild_text, "utility.temp_channels", None) {
                     return respond(ctx, command, "Temporary channels are disabled in this server. Enable them in the dashboard.").await;
                 }
-                let channel = self.temp_channels.setup(&ctx.http, &self.store, guild_id).await?;
-                format!("Creator Channel: <#{}>. Join it to create your room.", channel)
+                let channel = self
+                    .temp_channels
+                    .setup(&ctx.http, &self.store, guild_id)
+                    .await?;
+                format!(
+                    "Creator Channel: <#{}>. Join it to create your room.",
+                    channel
+                )
             }
             "starboard-set" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
-                let Some(channel_id) = command.data.options.iter().find_map(|option| match option.value {
-                    CommandDataOptionValue::Channel(channel) if option.name == "channel" => Some(channel),
+                let Some(channel_id) = command.data.options.iter().find_map(|option| match option
+                    .value
+                {
+                    CommandDataOptionValue::Channel(channel) if option.name == "channel" => {
+                        Some(channel)
+                    }
                     _ => None,
                 }) else {
                     return respond(ctx, command, "Indica um canal válido.").await;
                 };
                 let guild_text = guild_id.to_string();
-                self.store.set_setting(&guild_text, "community.starboard.channel_id", &channel_id.to_string())?;
-                let threshold = setting_i64(&self.store, &guild_text, "community.starboard.threshold", 3).clamp(1, 100);
-                format!("Starboard configured in <#{}>. It requires {} stars to publish.", channel_id, threshold)
+                self.store.set_setting(
+                    &guild_text,
+                    "community.starboard.channel_id",
+                    &channel_id.to_string(),
+                )?;
+                let threshold =
+                    setting_i64(&self.store, &guild_text, "community.starboard.threshold", 3)
+                        .clamp(1, 100);
+                format!(
+                    "Starboard configured in <#{}>. It requires {} stars to publish.",
+                    channel_id, threshold
+                )
             }
             "suggest" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
-                if !feature_enabled(&self.store, &guild_id.to_string(), "community.suggestions", None) {
-                    return respond(ctx, command, "As sugestões estão desativadas neste servidor. Ativa-as no painel.").await;
+                if !feature_enabled(
+                    &self.store,
+                    &guild_id.to_string(),
+                    "community.suggestions",
+                    None,
+                ) {
+                    return respond(
+                        ctx,
+                        command,
+                        "As sugestões estão desativadas neste servidor. Ativa-as no painel.",
+                    )
+                    .await;
                 }
                 let text = option_string(command, "text").unwrap_or_default().trim();
                 let guild_text = guild_id.to_string();
@@ -7896,11 +8621,8 @@ impl Handler {
                     "voteMode": setting_string(&self.store, &guild_text, "community.suggestions.vote_mode").unwrap_or_else(|| "up_down".into()),
                     "staffChannel": setting_string(&self.store, &guild_text, "community.suggestions.staff_channel_id").unwrap_or_default(),
                 });
-                let decision = evaluate_suggestion(
-                    &suggestion_config,
-                    text,
-                    &command.channel_id.to_string(),
-                );
+                let decision =
+                    evaluate_suggestion(&suggestion_config, text, &command.channel_id.to_string());
                 if !decision.allowed {
                     return respond(ctx, command, &decision.explanation).await;
                 }
@@ -7917,10 +8639,9 @@ impl Handler {
                 )
                 .clamp(0, 720);
                 if cooldown_hours > 0
-                    && let Some(created_at) = self.store.latest_suggestion_created_at(
-                        &guild_text,
-                        &command.user.id.to_string(),
-                    )?
+                    && let Some(created_at) = self
+                        .store
+                        .latest_suggestion_created_at(&guild_text, &command.user.id.to_string())?
                 {
                     let elapsed = Utc::now().timestamp_millis() - created_at;
                     let cooldown_ms = cooldown_hours.saturating_mul(60 * 60 * 1_000);
@@ -7929,18 +8650,29 @@ impl Handler {
                         return respond(
                             ctx,
                             command,
-                            &format!("You can submit another suggestion in about {minutes} minute(s)."),
+                            &format!(
+                                "You can submit another suggestion in about {minutes} minute(s)."
+                            ),
                         )
                         .await;
                     }
                 }
-                if let Some(raw_role) = setting_string(&self.store, &guild_text, "community.suggestions.required_role")
-                    .filter(|value| !value.trim().is_empty())
+                if let Some(raw_role) = setting_string(
+                    &self.store,
+                    &guild_text,
+                    "community.suggestions.required_role",
+                )
+                .filter(|value| !value.trim().is_empty())
                     && let Ok(role_id) = raw_role.parse::<u64>()
                 {
                     let member = guild_id.member(&ctx.http, command.user.id).await?;
                     if !member.roles.iter().any(|role| role.get() == role_id) {
-                        return respond(ctx, command, "You need the configured role to submit a suggestion.").await;
+                        return respond(
+                            ctx,
+                            command,
+                            "You need the configured role to submit a suggestion.",
+                        )
+                        .await;
                     }
                 }
                 let author = if anonymous {
@@ -7963,24 +8695,51 @@ impl Handler {
                 let public_content = render_suggestion_message(id, &author, &text, "pending", 0, 0);
                 if !suggestion_message_fits(&public_content) {
                     self.store.delete_unpublished_suggestion(&guild_text, id)?;
-                    return respond(ctx, command, "Suggestion is too long for a Discord message.").await;
+                    return respond(
+                        ctx,
+                        command,
+                        "Suggestion is too long for a Discord message.",
+                    )
+                    .await;
                 }
-                let published = suggestion_display::publish(ctx, target_channel, None,
-                    &suggestion_display::Content { id, author: &author, text: &text, status: "pending", up: 0, down: 0 },
-                    (!anonymous).then_some(&command.user), vote_mode != "up_only").await;
+                let published = suggestion_display::publish(
+                    ctx,
+                    target_channel,
+                    None,
+                    &suggestion_display::Content {
+                        id,
+                        author: &author,
+                        text: &text,
+                        status: "pending",
+                        up: 0,
+                        down: 0,
+                    },
+                    (!anonymous).then_some(&command.user),
+                    vote_mode != "up_only",
+                )
+                .await;
                 let message = match published {
                     Ok(message) => message,
                     Err(_) => {
                         self.store.delete_unpublished_suggestion(&guild_text, id)?;
-                        return respond(ctx, command, "Could not publish the suggestion in the configured channel.").await;
+                        return respond(
+                            ctx,
+                            command,
+                            "Could not publish the suggestion in the configured channel.",
+                        )
+                        .await;
                     }
                 };
-                if let Err(error) = self.store.set_suggestion_message(id, &message.id.to_string()) {
+                if let Err(error) = self
+                    .store
+                    .set_suggestion_message(id, &message.id.to_string())
+                {
                     let _ = target_channel.delete_message(&ctx.http, message.id).await;
                     let _ = self.store.delete_unpublished_suggestion(&guild_text, id);
                     return Err(error);
                 }
-                if let Some(staff_channel) = staff_channel_id.and_then(|value| value.parse::<u64>().ok())
+                if let Some(staff_channel) =
+                    staff_channel_id.and_then(|value| value.parse::<u64>().ok())
                 {
                     let _ = ChannelId::new(staff_channel)
                         .send_message(
@@ -8004,15 +8763,36 @@ impl Handler {
             }
             "suggestion" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
-                if !feature_enabled(&self.store, &guild_id.to_string(), "community.suggestions", None) {
-                    return respond(ctx, command, "As sugestões estão desativadas neste servidor. Ativa-as no painel.").await;
+                if !feature_enabled(
+                    &self.store,
+                    &guild_id.to_string(),
+                    "community.suggestions",
+                    None,
+                ) {
+                    return respond(
+                        ctx,
+                        command,
+                        "As sugestões estão desativadas neste servidor. Ativa-as no painel.",
+                    )
+                    .await;
                 }
                 let id = option_i64(command, "id").unwrap_or(0);
-                let status = option_string(command, "status").unwrap_or_default().to_ascii_lowercase();
-                if !matches!(status.as_str(), "pending" | "approved" | "denied" | "considered") {
-                    return respond(ctx, command, "Estado inválido: pending, approved, denied ou considered.").await;
+                let status = option_string(command, "status")
+                    .unwrap_or_default()
+                    .to_ascii_lowercase();
+                if !matches!(
+                    status.as_str(),
+                    "pending" | "approved" | "denied" | "considered"
+                ) {
+                    return respond(
+                        ctx,
+                        command,
+                        "Estado inválido: pending, approved, denied ou considered.",
+                    )
+                    .await;
                 }
                 let guild_text = guild_id.to_string();
                 let update_lock = suggestion_display::update_lock(id);
@@ -8024,50 +8804,119 @@ impl Handler {
                     return respond(ctx, command, "Suggestion not found in this server.").await;
                 }
                 self.store.set_suggestion_status(&guild_text, id, &status)?;
-                let channel_id = suggestion.channel_id
+                let channel_id = suggestion
+                    .channel_id
                     .clone()
-                    .or_else(|| setting_string(&self.store, &guild_text, "community.suggestions.channel_id"))
+                    .or_else(|| {
+                        setting_string(&self.store, &guild_text, "community.suggestions.channel_id")
+                    })
                     .and_then(|value| value.parse::<u64>().ok());
                 if let (Some(channel_id), Some(message_id)) = (
                     channel_id,
-                    suggestion.message_id.as_deref().and_then(|value| value.parse::<u64>().ok()),
+                    suggestion
+                        .message_id
+                        .as_deref()
+                        .and_then(|value| value.parse::<u64>().ok()),
                 ) {
                     let panel_channel = ChannelId::new(channel_id);
-                    if let Ok(panel) = panel_channel.message(&ctx.http, MessageId::new(message_id)).await {
-                        let author = suggestion_display::published_author(id, &suggestion.author_id, &panel);
+                    if let Ok(panel) = panel_channel
+                        .message(&ctx.http, MessageId::new(message_id))
+                        .await
+                    {
+                        let author =
+                            suggestion_display::published_author(id, &suggestion.author_id, &panel);
                         let (up, down) = self.store.suggestion_votes(id)?;
-                        let content = render_suggestion_message(id, &author, &suggestion.content, &status, up, down);
+                        let content = render_suggestion_message(
+                            id,
+                            &author,
+                            &suggestion.content,
+                            &status,
+                            up,
+                            down,
+                        );
                         let user = if author != "Anonymous" {
-                            suggestion.author_id.parse::<u64>().ok().map(serenity::all::UserId::new)
-                        } else { None };
-                        let user = if let Some(user) = user { user.to_user(&ctx.http).await.ok() } else { None };
-                        let against = setting_string(&self.store, &guild_text, "community.suggestions.vote_mode").as_deref() != Some("up_only");
+                            suggestion
+                                .author_id
+                                .parse::<u64>()
+                                .ok()
+                                .map(serenity::all::UserId::new)
+                        } else {
+                            None
+                        };
+                        let user = if let Some(user) = user {
+                            user.to_user(&ctx.http).await.ok()
+                        } else {
+                            None
+                        };
+                        let against = setting_string(
+                            &self.store,
+                            &guild_text,
+                            "community.suggestions.vote_mode",
+                        )
+                        .as_deref()
+                            != Some("up_only");
                         if suggestion_message_fits(&content)
-                            && suggestion_display::publish(ctx, panel_channel, Some(MessageId::new(message_id)),
-                                &suggestion_display::Content { id, author: &author, text: &suggestion.content, status: &status, up, down },
-                                user.as_ref(), against)
-                                .await.is_ok()
+                            && suggestion_display::publish(
+                                ctx,
+                                panel_channel,
+                                Some(MessageId::new(message_id)),
+                                &suggestion_display::Content {
+                                    id,
+                                    author: &author,
+                                    text: &suggestion.content,
+                                    status: &status,
+                                    up,
+                                    down,
+                                },
+                                user.as_ref(),
+                                against,
+                            )
+                            .await
+                            .is_ok()
                         {
                             format!("Suggestion #{id} marked as {status}.")
                         } else {
-                            format!("Suggestion #{id} marked as {status}, but the public panel could not be updated.")
+                            format!(
+                                "Suggestion #{id} marked as {status}, but the public panel could not be updated."
+                            )
                         }
                     } else {
-                        format!("Suggestion #{id} marked as {status}, but the public panel could not be found.")
+                        format!(
+                            "Suggestion #{id} marked as {status}, but the public panel could not be found."
+                        )
                     }
                 } else {
-                    format!("Suggestion #{id} marked as {status}, but this older panel has no saved channel to update.")
+                    format!(
+                        "Suggestion #{id} marked as {status}, but this older panel has no saved channel to update."
+                    )
                 }
             }
             "giveaway-start" | "gstart" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
-                if !feature_enabled(&self.store, &guild_id.to_string(), "community.giveaways", None) {
-                    return respond(ctx, command, "Os giveaways estão desativados neste servidor. Ativa-os no painel.").await;
+                if !feature_enabled(
+                    &self.store,
+                    &guild_id.to_string(),
+                    "community.giveaways",
+                    None,
+                ) {
+                    return respond(
+                        ctx,
+                        command,
+                        "Os giveaways estão desativados neste servidor. Ativa-os no painel.",
+                    )
+                    .await;
                 }
                 let prize = option_string(command, "prize").unwrap_or_default().trim();
-                let default_hours = setting_u64(&self.store, &guild_id.to_string(), "community.giveaways.default_duration_hours", 24).clamp(1, 168);
+                let default_hours = setting_u64(
+                    &self.store,
+                    &guild_id.to_string(),
+                    "community.giveaways.default_duration_hours",
+                    24,
+                )
+                .clamp(1, 168);
                 let duration = option_string(command, "duration").unwrap_or_default();
                 let Some(delay) = (if duration.trim().is_empty() {
                     Some((default_hours as i64) * 3_600_000)
@@ -8077,13 +8926,37 @@ impl Handler {
                     return respond(ctx, command, "Duração inválida. Usa 10m, 2h ou 1d.").await;
                 };
                 if prize.is_empty() || prize.chars().count() > 200 {
-                    return respond(ctx, command, "O prémio deve ter entre 1 e 200 caracteres.").await;
+                    return respond(ctx, command, "O prémio deve ter entre 1 e 200 caracteres.")
+                        .await;
                 }
-                let winners = option_i64(command, "winners").unwrap_or_else(|| setting_u64(&self.store, &guild_id.to_string(), "community.giveaways.default_winners", 1) as i64).clamp(1, 20);
-                let required_role = command.data.options.iter().find_map(|option| match option.value {
-                    CommandDataOptionValue::Role(role) if option.name == "required_role" => Some(role.to_string()),
-                    _ => None,
-                }).or_else(|| setting_string(&self.store, &guild_id.to_string(), "community.giveaways.required_role").filter(|value| !value.trim().is_empty()));
+                let winners = option_i64(command, "winners")
+                    .unwrap_or_else(|| {
+                        setting_u64(
+                            &self.store,
+                            &guild_id.to_string(),
+                            "community.giveaways.default_winners",
+                            1,
+                        ) as i64
+                    })
+                    .clamp(1, 20);
+                let required_role = command
+                    .data
+                    .options
+                    .iter()
+                    .find_map(|option| match option.value {
+                        CommandDataOptionValue::Role(role) if option.name == "required_role" => {
+                            Some(role.to_string())
+                        }
+                        _ => None,
+                    })
+                    .or_else(|| {
+                        setting_string(
+                            &self.store,
+                            &guild_id.to_string(),
+                            "community.giveaways.required_role",
+                        )
+                        .filter(|value| !value.trim().is_empty())
+                    });
                 let giveaway_config = serde_json::json!({
                     "defaultDurationHours": default_hours,
                     "defaultWinners": setting_u64(&self.store, &guild_id.to_string(), "community.giveaways.default_winners", 1),
@@ -8104,20 +8977,50 @@ impl Handler {
                 let required_role = decision.required_role_id;
                 let end_at = chrono::Utc::now().timestamp_millis() + decision.duration_ms;
                 let guild_text = guild_id.to_string();
-                let id = self.store.create_scheduled_giveaway(&guild_text, &command.channel_id.to_string(), &prize, winners, end_at, required_role.as_deref(), &command.user.id.to_string())?;
-                let giveaway = self.store.giveaway(id)?.ok_or_else(|| anyhow::anyhow!("new giveaway record is missing"))?;
-                let published = giveaway_display::publish(&ctx.http, command.channel_id, None,
-                    &giveaway_display::Content {giveaway: &giveaway, winners: None, rerolled: false, participants: 0}, false).await;
+                let id = self.store.create_scheduled_giveaway(
+                    &guild_text,
+                    &command.channel_id.to_string(),
+                    &prize,
+                    winners,
+                    end_at,
+                    required_role.as_deref(),
+                    &command.user.id.to_string(),
+                )?;
+                let giveaway = self
+                    .store
+                    .giveaway(id)?
+                    .ok_or_else(|| anyhow::anyhow!("new giveaway record is missing"))?;
+                let published = giveaway_display::publish(
+                    &ctx.http,
+                    command.channel_id,
+                    None,
+                    &giveaway_display::Content {
+                        giveaway: &giveaway,
+                        winners: None,
+                        rerolled: false,
+                        participants: 0,
+                    },
+                    false,
+                )
+                .await;
                 let message = match published {
                     Ok(message) => message,
                     Err(error) => {
                         self.store.delete_unpublished_giveaway(&guild_text, id)?;
                         warn!(%guild_text, giveaway_id = id, %error, "could not publish giveaway panel");
-                        return respond(ctx, command, "Could not publish the giveaway in this channel.").await;
+                        return respond(
+                            ctx,
+                            command,
+                            "Could not publish the giveaway in this channel.",
+                        )
+                        .await;
                     }
                 };
                 if let Err(error) = self.store.set_giveaway_message(id, &message.id.to_string()) {
-                    let _ = command.channel_id.delete_message(&ctx.http, message.id).await;
+                    let _ = command
+                        .channel_id
+                        .delete_message(&ctx.http, message.id)
+                        .await;
                     let _ = self.store.delete_unpublished_giveaway(&guild_text, id);
                     return Err(error);
                 }
@@ -8125,7 +9028,8 @@ impl Handler {
             }
             "giveaway-end" | "gend" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "This command can only be used in a server.").await;
+                    return respond(ctx, command, "This command can only be used in a server.")
+                        .await;
                 };
                 let id = option_i64(command, "id").unwrap_or(0);
                 if finish_giveaway(&ctx.http, &self.store, &guild_id.to_string(), id).await? {
@@ -8136,19 +9040,43 @@ impl Handler {
             }
             "giveaway-list" | "glist" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
-                if !feature_enabled(&self.store, &guild_id.to_string(), "community.giveaways", None) {
-                    return respond(ctx, command, "Os giveaways estão desativados neste servidor. Ativa-os no painel.").await;
+                if !feature_enabled(
+                    &self.store,
+                    &guild_id.to_string(),
+                    "community.giveaways",
+                    None,
+                ) {
+                    return respond(
+                        ctx,
+                        command,
+                        "Os giveaways estão desativados neste servidor. Ativa-os no painel.",
+                    )
+                    .await;
                 }
                 let rows = self.store.active_giveaways(&guild_id.to_string(), 20)?;
-                if rows.is_empty() { "There are no active giveaways.".to_string() } else {
-                    rows.into_iter().map(|row| private_replies::current_text(&format!("#{} — {} — ends <t:{}:R>", row.id, row.prize, row.end_at / 1_000))).collect::<Vec<_>>().join("\n")
+                if rows.is_empty() {
+                    "There are no active giveaways.".to_string()
+                } else {
+                    rows.into_iter()
+                        .map(|row| {
+                            private_replies::current_text(&format!(
+                                "#{} — {} — ends <t:{}:R>",
+                                row.id,
+                                row.prize,
+                                row.end_at / 1_000
+                            ))
+                        })
+                        .collect::<Vec<_>>()
+                        .join("\n")
                 }
             }
             "greroll" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "This command can only be used in a server.").await;
+                    return respond(ctx, command, "This command can only be used in a server.")
+                        .await;
                 };
                 let id = option_i64(command, "id").unwrap_or(0);
                 match reroll_giveaway(&ctx.http, &self.store, &guild_id.to_string(), id).await? {
@@ -8158,25 +9086,51 @@ impl Handler {
             }
             "poll" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 if !feature_enabled(&self.store, &guild_id.to_string(), "management.polls", None) {
-                    return respond(ctx, command, "As enquetes estão desativadas neste servidor. Ativa-as no painel.").await;
+                    return respond(
+                        ctx,
+                        command,
+                        "As enquetes estão desativadas neste servidor. Ativa-as no painel.",
+                    )
+                    .await;
                 }
-                let question = option_string(command, "question").unwrap_or_default().trim();
+                let question = option_string(command, "question")
+                    .unwrap_or_default()
+                    .trim();
                 let mut options = Vec::new();
                 for name in ["option1", "option2", "option3", "option4", "option5"] {
-                    if let Some(value) = option_string(command, name).map(str::trim).filter(|value| !value.is_empty()) {
+                    if let Some(value) = option_string(command, name)
+                        .map(str::trim)
+                        .filter(|value| !value.is_empty())
+                    {
                         options.push(value.to_string());
                     }
                 }
                 if question.is_empty() || options.len() < 2 {
-                    return respond(ctx, command, "Indica uma pergunta e pelo menos duas opções.").await;
+                    return respond(
+                        ctx,
+                        command,
+                        "Indica uma pergunta e pelo menos duas opções.",
+                    )
+                    .await;
                 }
                 let poll_duration = option_string(command, "duration").unwrap_or_default();
-                let default_hours = setting_u64(&self.store, &guild_id.to_string(), "management.polls.default_duration_hours", 24).clamp(1, 168);
-                let configured_channel = setting_string(&self.store, &guild_id.to_string(), "management.polls.channel_id")
-                    .filter(|value| !value.trim().is_empty());
+                let default_hours = setting_u64(
+                    &self.store,
+                    &guild_id.to_string(),
+                    "management.polls.default_duration_hours",
+                    24,
+                )
+                .clamp(1, 168);
+                let configured_channel = setting_string(
+                    &self.store,
+                    &guild_id.to_string(),
+                    "management.polls.channel_id",
+                )
+                .filter(|value| !value.trim().is_empty());
                 let poll_config = serde_json::json!({
                     "defaultDurationHours": default_hours,
                     "channel": configured_channel.clone().unwrap_or_default(),
@@ -8185,7 +9139,12 @@ impl Handler {
                     None
                 } else {
                     let Some(duration) = parse_duration(poll_duration) else {
-                        return respond(ctx, command, "Invalid duration. Use a value such as 10m, 2h or 1d.").await;
+                        return respond(
+                            ctx,
+                            command,
+                            "Invalid duration. Use a value such as 10m, 2h or 1d.",
+                        )
+                        .await;
                     };
                     Some(duration)
                 };
@@ -8205,16 +9164,34 @@ impl Handler {
                 let end_at = chrono::Utc::now().timestamp_millis() + delay;
                 let poll_channel = decision.channel_id;
                 let guild_text = guild_id.to_string();
-                let id = self.store.create_scheduled_poll(&guild_text, &poll_channel, &question, &options, end_at)?;
-                let message_channel = poll_channel.parse::<u64>().map(ChannelId::new).unwrap_or(command.channel_id);
-                let poll = self.store.poll(id)?.ok_or_else(|| anyhow::anyhow!("created poll missing"))?;
-                let published = poll_display::publish(&ctx.http, message_channel, None, &poll, None).await;
+                let id = self.store.create_scheduled_poll(
+                    &guild_text,
+                    &poll_channel,
+                    &question,
+                    &options,
+                    end_at,
+                )?;
+                let message_channel = poll_channel
+                    .parse::<u64>()
+                    .map(ChannelId::new)
+                    .unwrap_or(command.channel_id);
+                let poll = self
+                    .store
+                    .poll(id)?
+                    .ok_or_else(|| anyhow::anyhow!("created poll missing"))?;
+                let published =
+                    poll_display::publish(&ctx.http, message_channel, None, &poll, None).await;
                 let message = match published {
                     Ok(message) => message,
                     Err(error) => {
                         self.store.delete_unpublished_poll(&guild_text, id)?;
                         warn!(%guild_text, poll_id = id, %error, "could not publish poll panel");
-                        return respond(ctx, command, "Could not publish the poll in this channel.").await;
+                        return respond(
+                            ctx,
+                            command,
+                            "Could not publish the poll in this channel.",
+                        )
+                        .await;
                     }
                 };
                 if let Err(error) = self.store.set_poll_message(id, &message.id.to_string()) {
@@ -8226,18 +9203,36 @@ impl Handler {
             }
             "quarantine" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
-                let Some(target) = command.data.options.iter().find_map(|option| match option.value {
-                    CommandDataOptionValue::User(user) if option.name == "user" => Some(user),
-                    _ => None,
-                }) else {
+                let Some(target) =
+                    command
+                        .data
+                        .options
+                        .iter()
+                        .find_map(|option| match option.value {
+                            CommandDataOptionValue::User(user) if option.name == "user" => {
+                                Some(user)
+                            }
+                            _ => None,
+                        })
+                else {
                     return respond(ctx, command, "Indica um membro.").await;
                 };
                 let member = guild_id.member(&ctx.http, target).await?;
-                let role_ids = member.roles.iter().map(|role| role.to_string()).collect::<Vec<_>>();
+                let role_ids = member
+                    .roles
+                    .iter()
+                    .map(|role| role.to_string())
+                    .collect::<Vec<_>>();
                 let reason = option_string(command, "reason").unwrap_or("Quarantine manual");
-                if !self.store.begin_quarantine(&guild_id.to_string(), &target.to_string(), &role_ids, reason)? {
+                if !self.store.begin_quarantine(
+                    &guild_id.to_string(),
+                    &target.to_string(),
+                    &role_ids,
+                    reason,
+                )? {
                     return respond(ctx, command, "This member already has saved quarantine roles. Use /unquarantine to restore them first.").await;
                 }
                 let mut failed = 0;
@@ -8247,108 +9242,246 @@ impl Handler {
                         warn!(%guild_id, %target, role_id = %role, %error, "could not remove quarantine role");
                     }
                 }
-                let case_id = self.store.record_case(&guild_id.to_string(), "quarantine", &target.to_string(), &command.user.id.to_string(), reason, None)?;
+                let case_id = self.store.record_case(
+                    &guild_id.to_string(),
+                    "quarantine",
+                    &target.to_string(),
+                    &command.user.id.to_string(),
+                    reason,
+                    None,
+                )?;
                 if failed == 0 {
-                    format!("<@{}> quarantined as case #{case_id}. Roles were saved for restoration.", target)
+                    format!(
+                        "<@{}> quarantined as case #{case_id}. Roles were saved for restoration.",
+                        target
+                    )
                 } else {
-                    format!("Quarantine incomplete for <@{target}> (case #{case_id}): could not remove {failed} role(s). Original roles are saved; check the bot's permissions and role hierarchy.")
+                    format!(
+                        "Quarantine incomplete for <@{target}> (case #{case_id}): could not remove {failed} role(s). Original roles are saved; check the bot's permissions and role hierarchy."
+                    )
                 }
             }
             "unquarantine" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
-                let Some(target) = command.data.options.iter().find_map(|option| match option.value {
-                    CommandDataOptionValue::User(user) if option.name == "user" => Some(user),
-                    _ => None,
-                }) else {
+                let Some(target) =
+                    command
+                        .data
+                        .options
+                        .iter()
+                        .find_map(|option| match option.value {
+                            CommandDataOptionValue::User(user) if option.name == "user" => {
+                                Some(user)
+                            }
+                            _ => None,
+                        })
+                else {
                     return respond(ctx, command, "Indica um membro.").await;
                 };
-                let Some(record) = self.store.get_quarantine(&guild_id.to_string(), &target.to_string())? else {
+                let Some(record) = self
+                    .store
+                    .get_quarantine(&guild_id.to_string(), &target.to_string())?
+                else {
                     return respond(ctx, command, "Esse membro não está em quarantine.").await;
                 };
-                if !manual_moderation::allowed(&ctx.http, guild_id.get(), command.user.id.get(), target.get(), "unquarantine", &record.role_ids).await {
-                    return respond(ctx, command, "Unable to perform the action; check permissions and role hierarchy.").await;
+                if !manual_moderation::allowed(
+                    &ctx.http,
+                    guild_id.get(),
+                    command.user.id.get(),
+                    target.get(),
+                    "unquarantine",
+                    &record.role_ids,
+                )
+                .await
+                {
+                    return respond(
+                        ctx,
+                        command,
+                        "Unable to perform the action; check permissions and role hierarchy.",
+                    )
+                    .await;
                 }
                 // Roles deleted from the server since the quarantine are dropped
                 // instead of blocking the restore forever.
-                let guild_roles: HashSet<u64> = guild_id.roles(&ctx.http).await?.keys().map(|id| id.get()).collect();
-                let (to_restore, missing) = split_missing_quarantine_roles(&record.role_ids, &guild_roles);
+                let guild_roles: HashSet<u64> = guild_id
+                    .roles(&ctx.http)
+                    .await?
+                    .keys()
+                    .map(|id| id.get())
+                    .collect();
+                let (to_restore, missing) =
+                    split_missing_quarantine_roles(&record.role_ids, &guild_roles);
                 let member = guild_id.member(&ctx.http, target).await?;
                 let role_member = &member;
                 let role_http = &ctx.http;
                 let (restored, pending) = restore_quarantine_roles(
-                    &self.store, &guild_id.to_string(), &target.to_string(), &to_restore, &record.reason,
+                    &self.store,
+                    &guild_id.to_string(),
+                    &target.to_string(),
+                    &to_restore,
+                    &record.reason,
                     |role| async move { role_member.add_role(role_http, role).await.is_ok() },
-                ).await?;
+                )
+                .await?;
                 let dropped = if missing.is_empty() {
                     String::new()
                 } else {
-                    format!(" {} saved role(s) no longer exist and were dropped.", missing.len())
+                    format!(
+                        " {} saved role(s) no longer exist and were dropped.",
+                        missing.len()
+                    )
                 };
                 if pending == 0 {
-                    format!("Quarantine removed from <@{}>; {} role(s) restored.{dropped}", target, restored)
+                    format!(
+                        "Quarantine removed from <@{}>; {} role(s) restored.{dropped}",
+                        target, restored
+                    )
                 } else {
-                    format!("Quarantine partially restored for <@{target}>: {restored} role(s) restored, {pending} still pending. Pending roles are saved; check permissions and retry /unquarantine.{dropped}")
+                    format!(
+                        "Quarantine partially restored for <@{target}>: {restored} role(s) restored, {pending} still pending. Pending roles are saved; check permissions and retry /unquarantine.{dropped}"
+                    )
                 }
             }
             "join-gate" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 let enabled = option_bool(command, "enabled").unwrap_or(false);
-                let minimum_age = option_i64(command, "min_age_days").unwrap_or(0).clamp(0, 365);
+                let minimum_age = option_i64(command, "min_age_days")
+                    .unwrap_or(0)
+                    .clamp(0, 365);
                 let guild_text = guild_id.to_string();
-                let adapter = helper_core::feature_adapter("protection.join_gate").expect("join gate adapter");
-                let mut config = self.store.get_feature_setting(&guild_text, "protection.join_gate")?
-                    .and_then(|record| serde_json::from_str::<serde_json::Value>(&record.config_json).ok())
+                let adapter = helper_core::feature_adapter("protection.join_gate")
+                    .expect("join gate adapter");
+                let mut config = self
+                    .store
+                    .get_feature_setting(&guild_text, "protection.join_gate")?
+                    .and_then(|record| {
+                        serde_json::from_str::<serde_json::Value>(&record.config_json).ok()
+                    })
                     .unwrap_or_else(|| {
                         let mut config = adapter.descriptor().defaults;
-                        config["requireAvatar"] = serde_json::json!(setting_bool(&self.store, &guild_text, "security.join_gate.require_avatar", false));
-                        config["action"] = serde_json::json!(setting_string(&self.store, &guild_text, "security.join_gate.action").unwrap_or_else(|| "quarantine".into()));
-                        config["logChannel"] = serde_json::json!(setting_string(&self.store, &guild_text, "security.join_gate.log_channel").unwrap_or_default());
-                        config["blockedNamePatterns"] = setting_string(&self.store, &guild_text, "security.join_gate.blocked_name_patterns")
-                            .and_then(|raw| serde_json::from_str::<serde_json::Value>(&raw).ok()).filter(serde_json::Value::is_array).unwrap_or_else(|| serde_json::json!([]));
+                        config["requireAvatar"] = serde_json::json!(setting_bool(
+                            &self.store,
+                            &guild_text,
+                            "security.join_gate.require_avatar",
+                            false
+                        ));
+                        config["action"] = serde_json::json!(
+                            setting_string(&self.store, &guild_text, "security.join_gate.action")
+                                .unwrap_or_else(|| "quarantine".into())
+                        );
+                        config["logChannel"] = serde_json::json!(
+                            setting_string(
+                                &self.store,
+                                &guild_text,
+                                "security.join_gate.log_channel"
+                            )
+                            .unwrap_or_default()
+                        );
+                        config["blockedNamePatterns"] = setting_string(
+                            &self.store,
+                            &guild_text,
+                            "security.join_gate.blocked_name_patterns",
+                        )
+                        .and_then(|raw| serde_json::from_str::<serde_json::Value>(&raw).ok())
+                        .filter(serde_json::Value::is_array)
+                        .unwrap_or_else(|| serde_json::json!([]));
                         config
                     });
                 config["minimumAccountDays"] = serde_json::json!(minimum_age);
-                config["verifiedRole"] = serde_json::json!(option_role(command, "role").map(|role| role.to_string())
-                    .or_else(|| setting_string(&self.store, &guild_text, "security.join_gate.role_id")).unwrap_or_default());
-                config["autoRole"] = serde_json::json!(setting_string(&self.store, &guild_text, "security.join_gate.auto_role_id").unwrap_or_default());
-                let role_ids = ["verifiedRole", "autoRole"].iter().filter_map(|key| config[*key].as_str())
-                    .filter(|id| !id.is_empty()).map(str::parse::<u64>).collect::<std::result::Result<Vec<_>, _>>();
+                config["verifiedRole"] = serde_json::json!(
+                    option_role(command, "role")
+                        .map(|role| role.to_string())
+                        .or_else(|| setting_string(
+                            &self.store,
+                            &guild_text,
+                            "security.join_gate.role_id"
+                        ))
+                        .unwrap_or_default()
+                );
+                config["autoRole"] = serde_json::json!(
+                    setting_string(&self.store, &guild_text, "security.join_gate.auto_role_id")
+                        .unwrap_or_default()
+                );
+                let role_ids = ["verifiedRole", "autoRole"]
+                    .iter()
+                    .filter_map(|key| config[*key].as_str())
+                    .filter(|id| !id.is_empty())
+                    .map(str::parse::<u64>)
+                    .collect::<std::result::Result<Vec<_>, _>>();
                 let role_ids = match role_ids {
                     Ok(ids) => ids,
                     Err(_) if !enabled && option_role(command, "role").is_none() => Vec::new(),
-                    Err(_) => return respond(ctx, command, "Indica pelo menos um cargo válido.").await,
+                    Err(_) => {
+                        return respond(ctx, command, "Indica pelo menos um cargo válido.").await;
+                    }
                 };
                 if enabled || option_role(command, "role").is_some() {
                     let roles = guild_id.roles(&ctx.http).await?;
-                    if !role_ids.is_empty() && !role_publisher_allowed(ctx, guild_id, command.user.id, &roles, &role_ids).await.unwrap_or(false) {
-                        return respond(ctx, command, "Unable to perform the action; check permissions and role hierarchy.").await;
+                    if !role_ids.is_empty()
+                        && !role_publisher_allowed(
+                            ctx,
+                            guild_id,
+                            command.user.id,
+                            &roles,
+                            &role_ids,
+                        )
+                        .await
+                        .unwrap_or(false)
+                    {
+                        return respond(
+                            ctx,
+                            command,
+                            "Unable to perform the action; check permissions and role hierarchy.",
+                        )
+                        .await;
                     }
                 }
                 let mut projections = adapter.runtime_projection(&config);
                 projections.push(("feature.protection.join_gate".into(), enabled.to_string()));
-                projections.push(("feature.config.protection.join_gate".into(), config.to_string()));
-                self.store.publish_feature_setting(&guild_text, "protection.join_gate", enabled, &config.to_string(), None, &command.user.id.to_string(), &projections)?;
+                projections.push((
+                    "feature.config.protection.join_gate".into(),
+                    config.to_string(),
+                ));
+                self.store.publish_feature_setting(
+                    &guild_text,
+                    "protection.join_gate",
+                    enabled,
+                    &config.to_string(),
+                    None,
+                    &command.user.id.to_string(),
+                    &projections,
+                )?;
                 if enabled {
-                    let role_note = private_replies::current_text(if option_role(command, "role").is_some() {
-                        "; verification role updated"
-                    } else {
-                        "; configure a role to restrict channels"
-                    });
-                    format!("Join gate enabled for accounts younger than {minimum_age} day(s){role_note}.")
+                    let role_note =
+                        private_replies::current_text(if option_role(command, "role").is_some() {
+                            "; verification role updated"
+                        } else {
+                            "; configure a role to restrict channels"
+                        });
+                    format!(
+                        "Join gate enabled for accounts younger than {minimum_age} day(s){role_note}."
+                    )
                 } else {
                     "Join gate disabled; saved settings can be re-enabled.".to_string()
                 }
             }
             "verify-panel" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 let guild_text = guild_id.to_string();
-                let enabled = feature_enabled(&self.store, &guild_text, "protection.join_gate", Some("security.join_gate.enabled"));
+                let enabled = feature_enabled(
+                    &self.store,
+                    &guild_text,
+                    "protection.join_gate",
+                    Some("security.join_gate.enabled"),
+                );
                 let Some(verified_role_id) = setting_u64_optional(
                     &self.store,
                     &guild_text,
@@ -8362,38 +9495,52 @@ impl Handler {
                 if !join_gate_role_allowed(ctx, &self.store, guild_id, verified_role_id).await {
                     return respond(ctx, command, "Configure a verified-member role in Join Gate before posting a verification panel.").await;
                 }
-                command.channel_id.send_message(
-                    &ctx.http,
-                    serenity::all::CreateMessage::new()
-                        .content("Click the button to receive the verified member role.")
-                        .allowed_mentions(CreateAllowedMentions::new())
-                        .components(vec![CreateActionRow::Buttons(vec![
-                            CreateButton::new(format!("verify:{guild_text}:{verified_role_id}"))
+                command
+                    .channel_id
+                    .send_message(
+                        &ctx.http,
+                        serenity::all::CreateMessage::new()
+                            .content("Click the button to receive the verified member role.")
+                            .allowed_mentions(CreateAllowedMentions::new())
+                            .components(vec![CreateActionRow::Buttons(vec![
+                                CreateButton::new(format!(
+                                    "verify:{guild_text}:{verified_role_id}"
+                                ))
                                 .label("Verify")
                                 .style(ButtonStyle::Success),
-                        ])]),
-                ).await?;
+                            ])]),
+                    )
+                    .await?;
                 "Verification panel posted in this channel.".to_string()
             }
             "lockdown" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 let reason = option_string(command, "reason").unwrap_or("Lockdown manual");
                 let count = apply_lockdown(&ctx.http, &self.store, guild_id, true).await?;
-                self.store.set_setting(&guild_id.to_string(), "security.lockdown.reason", reason)?;
+                self.store.set_setting(
+                    &guild_id.to_string(),
+                    "security.lockdown.reason",
+                    reason,
+                )?;
                 format!("Lockdown applied to {count} text channel(s). Reason: {reason}.")
             }
             "unlock" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 let count = apply_lockdown(&ctx.http, &self.store, guild_id, false).await?;
-                format!("Lockdown removed from {count} channel(s); previous overwrites were restored when saved.")
+                format!(
+                    "Lockdown removed from {count} channel(s); previous overwrites were restored when saved."
+                )
             }
             "security-mode" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 let shadow = option_bool(command, "shadow").unwrap_or(false);
                 self.store.set_setting(
@@ -8409,7 +9556,8 @@ impl Handler {
             }
             "anti-raid" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 let enabled = option_bool(command, "enabled")
                     .ok_or_else(|| anyhow::anyhow!("missing anti-raid enabled option"))?;
@@ -8424,18 +9572,24 @@ impl Handler {
                     option_i64(command, "incident_minutes"),
                 )?;
                 if enabled {
-                    format!("Anti-raid enabled: {joins} joins in {window_seconds}s enable the join gate.")
+                    format!(
+                        "Anti-raid enabled: {joins} joins in {window_seconds}s enable the join gate."
+                    )
                 } else {
-                    "Anti-raid disabled; no automatic response to join bursts will be applied.".to_string()
+                    "Anti-raid disabled; no automatic response to join bursts will be applied."
+                        .to_string()
                 }
             }
             "anti-nuke" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 let enabled = option_bool(command, "enabled").unwrap_or(false);
                 let actions = option_i64(command, "actions").unwrap_or(3).clamp(2, 25);
-                let window_seconds = option_i64(command, "window_seconds").unwrap_or(10).clamp(3, 60);
+                let window_seconds = option_i64(command, "window_seconds")
+                    .unwrap_or(10)
+                    .clamp(3, 60);
                 let incident_minutes = option_i64(command, "incident_minutes")
                     .unwrap_or(10)
                     .clamp(1, 120);
@@ -8466,25 +9620,45 @@ impl Handler {
                     if enabled { "true" } else { "false" },
                 )?;
                 if enabled {
-                    format!("Anti-nuke enabled: {actions} destructive actions in {window_seconds}s trigger temporary containment for {incident_minutes} minutes and an alert.")
+                    format!(
+                        "Anti-nuke enabled: {actions} destructive actions in {window_seconds}s trigger temporary containment for {incident_minutes} minutes and an alert."
+                    )
                 } else {
-                    "Anti-nuke disabled; Audit Log events do not trigger automatic containment.".to_string()
+                    "Anti-nuke disabled; Audit Log events do not trigger automatic containment."
+                        .to_string()
                 }
             }
             "event-create" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 if !feature_enabled(&self.store, &guild_id.to_string(), "community.events", None) {
-                    return respond(ctx, command, "Os eventos estão desativados neste servidor. Ativa-os no painel.").await;
+                    return respond(
+                        ctx,
+                        command,
+                        "Os eventos estão desativados neste servidor. Ativa-os no painel.",
+                    )
+                    .await;
                 }
                 let name = option_string(command, "name").unwrap_or_default().trim();
                 let start_raw = option_string(command, "start").unwrap_or_default().trim();
                 let end_raw = option_string(command, "end").map(|value| value.trim().to_owned());
-                let location = option_string(command, "location").unwrap_or_default().trim();
-                let description = option_string(command, "description").unwrap_or_default().trim();
-                let default_capacity = setting_u64(&self.store, &guild_id.to_string(), "community.events.default_capacity", 0).min(100_000) as i64;
-                let capacity = option_i64(command, "capacity").or((default_capacity > 0).then_some(default_capacity));
+                let location = option_string(command, "location")
+                    .unwrap_or_default()
+                    .trim();
+                let description = option_string(command, "description")
+                    .unwrap_or_default()
+                    .trim();
+                let default_capacity = setting_u64(
+                    &self.store,
+                    &guild_id.to_string(),
+                    "community.events.default_capacity",
+                    0,
+                )
+                .min(100_000) as i64;
+                let capacity = option_i64(command, "capacity")
+                    .or((default_capacity > 0).then_some(default_capacity));
                 if let Some(capacity) = capacity
                     && !(1..=100_000).contains(&capacity)
                 {
@@ -8502,7 +9676,9 @@ impl Handler {
                         Ok(window) => window,
                         Err(reason) => {
                             let message = match reason {
-                                "invalid_start" | "invalid_end" => "Use `30m`, `2h` or a full date with a time zone.",
+                                "invalid_start" | "invalid_end" => {
+                                    "Use `30m`, `2h` or a full date with a time zone."
+                                }
                                 "start_must_be_in_future" => "The start must be in the future.",
                                 "end_must_follow_start" => "The end must be after the start.",
                                 "event_too_long" => "The event cannot last longer than 365 days.",
@@ -8518,7 +9694,12 @@ impl Handler {
                             return respond(ctx, command, "The start must be in the future.").await;
                         }
                         None => {
-                            return respond(ctx, command, "Use `30m`, `2h` or a full date with a time zone.").await;
+                            return respond(
+                                ctx,
+                                command,
+                                "Use `30m`, `2h` or a full date with a time zone.",
+                            )
+                            .await;
                         }
                     };
                     let duration_hours = setting_u64(
@@ -8588,13 +9769,19 @@ impl Handler {
                         &capacity.to_string(),
                     )?;
                 }
-                if let Some(channel_id) = setting_string(&self.store, &guild_id.to_string(), "community.events.announcement_channel_id")
-                    .and_then(|value| value.parse::<u64>().ok())
+                if let Some(channel_id) = setting_string(
+                    &self.store,
+                    &guild_id.to_string(),
+                    "community.events.announcement_channel_id",
+                )
+                .and_then(|value| value.parse::<u64>().ok())
                 {
-                    let _ = ChannelId::new(channel_id).send_message(
-                        &ctx.http,
-                        event_announcement_message(&event.name, start.unix_timestamp()),
-                    ).await;
+                    let _ = ChannelId::new(channel_id)
+                        .send_message(
+                            &ctx.http,
+                            event_announcement_message(&event.name, start.unix_timestamp()),
+                        )
+                        .await;
                 }
                 schedule_event_reminder(
                     &self.store,
@@ -8613,7 +9800,8 @@ impl Handler {
             }
             "event-list" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 let events = guild_id.scheduled_events(&ctx.http, false).await?;
                 if events.is_empty() {
@@ -8637,31 +9825,44 @@ impl Handler {
             }
             "event-edit" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 if !feature_enabled(&self.store, &guild_id.to_string(), "community.events", None) {
-                    return respond(ctx, command, "Os eventos estão desativados neste servidor. Ativa-os no painel.").await;
+                    return respond(
+                        ctx,
+                        command,
+                        "Os eventos estão desativados neste servidor. Ativa-os no painel.",
+                    )
+                    .await;
                 }
                 let Some(event_id) = scheduled_event_id(&command.data.options) else {
                     return respond(ctx, command, "Indica um ID de evento válido.").await;
                 };
                 let events = guild_id.scheduled_events(&ctx.http, false).await?;
                 let Some(existing) = events.into_iter().find(|event| event.id == event_id) else {
-                    return respond(ctx, command, "Não encontrei esse evento neste servidor.").await;
+                    return respond(ctx, command, "Não encontrei esse evento neste servidor.")
+                        .await;
                 };
                 if matches!(
                     existing.status,
                     serenity::all::ScheduledEventStatus::Completed
                         | serenity::all::ScheduledEventStatus::Canceled
                 ) {
-                    return respond(ctx, command, "Completed or cancelled events cannot be edited.").await;
+                    return respond(
+                        ctx,
+                        command,
+                        "Completed or cancelled events cannot be edited.",
+                    )
+                    .await;
                 }
 
                 let name = option_string(command, "name").map(str::trim);
                 if let Some(name) = name
                     && !(1..=100).contains(&name.len())
                 {
-                    return respond(ctx, command, "O nome tem de ter entre 1 e 100 caracteres.").await;
+                    return respond(ctx, command, "O nome tem de ter entre 1 e 100 caracteres.")
+                        .await;
                 }
 
                 let location = option_string(command, "location").map(str::trim);
@@ -8676,7 +9877,12 @@ impl Handler {
                 if let Some(description) = description
                     && description.len() > 1_000
                 {
-                    return respond(ctx, command, "The description cannot exceed 1,000 characters.").await;
+                    return respond(
+                        ctx,
+                        command,
+                        "The description cannot exceed 1,000 characters.",
+                    )
+                    .await;
                 }
 
                 let start_raw = option_string(command, "start").map(str::trim);
@@ -8686,30 +9892,49 @@ impl Handler {
                     let start = match start_raw {
                         Some(raw) => match parse_scheduled_event_time(raw, now_seconds) {
                             Some(time) => time,
-                            None => return respond(ctx, command, "Use `30m`, `2h` or a full date with a time zone.").await,
+                            None => {
+                                return respond(
+                                    ctx,
+                                    command,
+                                    "Use `30m`, `2h` or a full date with a time zone.",
+                                )
+                                .await;
+                            }
                         },
                         None => existing.start_time,
                     };
                     let end = match end_raw {
-                        Some(raw) => match parse_scheduled_event_time(raw, start.unix_timestamp()) {
-                            Some(time) => time,
-                            None => return respond(ctx, command, "Use `30m`, `2h` or a full date with a time zone.").await,
-                        },
+                        Some(raw) => {
+                            match parse_scheduled_event_time(raw, start.unix_timestamp()) {
+                                Some(time) => time,
+                                None => {
+                                    return respond(
+                                        ctx,
+                                        command,
+                                        "Use `30m`, `2h` or a full date with a time zone.",
+                                    )
+                                    .await;
+                                }
+                            }
+                        }
                         None => existing.end_time.ok_or_else(|| {
                             anyhow::anyhow!("This event has no end date; provide `end` to edit it.")
                         })?,
                     };
-                    if start_raw.is_some()
-                        && start.unix_timestamp()
-                            <= now_seconds
-                    {
-                        return respond(ctx, command, "The new start date must be in the future.").await;
+                    if start_raw.is_some() && start.unix_timestamp() <= now_seconds {
+                        return respond(ctx, command, "The new start date must be in the future.")
+                            .await;
                     }
                     if end.unix_timestamp() <= start.unix_timestamp() {
                         return respond(ctx, command, "The end must be after the start.").await;
                     }
                     if end.unix_timestamp() - start.unix_timestamp() > 365 * 86_400 {
-                        return respond(ctx, command, "The event cannot last longer than 365 days.").await;
+                        return respond(
+                            ctx,
+                            command,
+                            "The event cannot last longer than 365 days.",
+                        )
+                        .await;
                     }
                     (Some(start), Some(end))
                 } else {
@@ -8742,7 +9967,9 @@ impl Handler {
                 if let Some(description) = description {
                     builder = builder.description(description.to_string());
                 }
-                let edited = guild_id.edit_scheduled_event(&ctx.http, event_id, builder).await?;
+                let edited = guild_id
+                    .edit_scheduled_event(&ctx.http, event_id, builder)
+                    .await?;
                 schedule_event_reminder(
                     &self.store,
                     &guild_id.to_string(),
@@ -8754,21 +9981,24 @@ impl Handler {
             }
             "event-register" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 let Some(event_id) = scheduled_event_id(&command.data.options) else {
                     return respond(ctx, command, "Indica um ID de evento válido.").await;
                 };
                 let events = guild_id.scheduled_events(&ctx.http, false).await?;
                 let Some(event) = events.into_iter().find(|event| event.id == event_id) else {
-                    return respond(ctx, command, "Não encontrei esse evento neste servidor.").await;
+                    return respond(ctx, command, "Não encontrei esse evento neste servidor.")
+                        .await;
                 };
                 if matches!(
                     event.status,
                     serenity::all::ScheduledEventStatus::Completed
                         | serenity::all::ScheduledEventStatus::Canceled
                 ) {
-                    return respond(ctx, command, "Este evento já terminou ou foi cancelado.").await;
+                    return respond(ctx, command, "Este evento já terminou ou foi cancelado.")
+                        .await;
                 }
                 let guild_text = guild_id.to_string();
                 let capacity = self
@@ -8807,7 +10037,8 @@ impl Handler {
             }
             "event-unregister" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 let Some(event_id) = scheduled_event_id(&command.data.options) else {
                     return respond(ctx, command, "Indica um ID de evento válido.").await;
@@ -8830,34 +10061,43 @@ impl Handler {
             }
             "event-checkin" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 let Some(event_id) = scheduled_event_id(&command.data.options) else {
                     return respond(ctx, command, "Indica um ID de evento válido.").await;
                 };
                 let events = guild_id.scheduled_events(&ctx.http, false).await?;
                 let Some(event) = events.into_iter().find(|event| event.id == event_id) else {
-                    return respond(ctx, command, "Não encontrei esse evento neste servidor.").await;
+                    return respond(ctx, command, "Não encontrei esse evento neste servidor.")
+                        .await;
                 };
                 if matches!(
                     event.status,
                     serenity::all::ScheduledEventStatus::Completed
                         | serenity::all::ScheduledEventStatus::Canceled
                 ) {
-                    return respond(ctx, command, "Este evento já terminou ou foi cancelado.").await;
+                    return respond(ctx, command, "Este evento já terminou ou foi cancelado.")
+                        .await;
                 }
                 let user_id = command.user.id.to_string();
                 let Some(registration) = self.store.event_registration(
                     &guild_id.to_string(),
                     &event_id.to_string(),
                     &user_id,
-                )? else {
-                    return respond(ctx, command, "Inscreve-te primeiro com `/event-register`.").await;
+                )?
+                else {
+                    return respond(ctx, command, "Inscreve-te primeiro com `/event-register`.")
+                        .await;
                 };
                 if registration.status == "checked_in" {
                     return respond(ctx, command, "O teu check-in já está registado.").await;
                 }
-                if self.store.check_in_event(&guild_id.to_string(), &event_id.to_string(), &user_id)? {
+                if self.store.check_in_event(
+                    &guild_id.to_string(),
+                    &event_id.to_string(),
+                    &user_id,
+                )? {
                     format!("Check-in recorded for **{}**.", event.name)
                 } else {
                     "Não foi possível registar o check-in.".to_string()
@@ -8865,14 +10105,16 @@ impl Handler {
             }
             "event-attendees" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 let Some(event_id) = scheduled_event_id(&command.data.options) else {
                     return respond(ctx, command, "Indica um ID de evento válido.").await;
                 };
                 let events = guild_id.scheduled_events(&ctx.http, false).await?;
                 let Some(event) = events.into_iter().find(|event| event.id == event_id) else {
-                    return respond(ctx, command, "Não encontrei esse evento neste servidor.").await;
+                    return respond(ctx, command, "Não encontrei esse evento neste servidor.")
+                        .await;
                 };
                 let registrations = self.store.event_registrations(
                     &guild_id.to_string(),
@@ -8889,22 +10131,31 @@ impl Handler {
                             event_attendance_line(&registration.user_id, &registration.status)
                         })
                         .collect::<Vec<_>>();
-                    format!("**{}** — {} registration(s)\n{}", event.name, lines.len(), lines.join("\n"))
+                    format!(
+                        "**{}** — {} registration(s)\n{}",
+                        event.name,
+                        lines.len(),
+                        lines.join("\n")
+                    )
                 }
             }
             "event-cancel" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 if !feature_enabled(&self.store, &guild_id.to_string(), "community.events", None) {
-                    return respond(ctx, command, "Os eventos estão desativados neste servidor. Ativa-os no painel.").await;
+                    return respond(
+                        ctx,
+                        command,
+                        "Os eventos estão desativados neste servidor. Ativa-os no painel.",
+                    )
+                    .await;
                 }
                 let Some(event_id) = scheduled_event_id(&command.data.options) else {
                     return respond(ctx, command, "Indica um ID de evento válido.").await;
                 };
-                guild_id
-                    .delete_scheduled_event(&ctx.http, event_id)
-                    .await?;
+                guild_id.delete_scheduled_event(&ctx.http, event_id).await?;
                 self.store.delete_scheduled_actions_for(
                     &guild_id.to_string(),
                     "event_reminder",
@@ -8915,7 +10166,10 @@ impl Handler {
             "workflow-create" => {
                 let guild_text = match command.guild_id {
                     Some(guild_id) => guild_id.to_string(),
-                    None => return respond(ctx, command, "This command can only be used in a server.").await,
+                    None => {
+                        return respond(ctx, command, "This command can only be used in a server.")
+                            .await;
+                    }
                 };
                 if !feature_enabled(&self.store, &guild_text, "management.workflows", None) {
                     return respond(
@@ -8926,7 +10180,9 @@ impl Handler {
                     .await;
                 }
                 let name = option_string(command, "name").unwrap_or_default().trim();
-                let condition = option_string(command, "contains").unwrap_or_default().trim();
+                let condition = option_string(command, "contains")
+                    .unwrap_or_default()
+                    .trim();
                 let reply = option_string(command, "reply")
                     .map(str::trim)
                     .filter(|value| !value.is_empty())
@@ -8987,7 +10243,8 @@ impl Handler {
                     action,
                     &payload,
                     workflow_limit,
-                )? else {
+                )?
+                else {
                     return respond(
                         ctx,
                         command,
@@ -8999,26 +10256,55 @@ impl Handler {
                 };
                 format!(
                     "Workflow #{id} created. It {} when a message matches the condition.",
-                    private_replies::system_word(if action == "react" { "reacts" } else { "replies" })
+                    private_replies::system_word(if action == "react" {
+                        "reacts"
+                    } else {
+                        "replies"
+                    })
                 )
             }
             "workflow-list" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 let workflows = self.store.workflows(&guild_id.to_string(), 25)?;
-                if workflows.is_empty() { "There are no workflows configured.".to_string() } else {
-                    workflows.into_iter().map(|workflow| format!("#{} **{}** · {} · {}", workflow.id, workflow.name, workflow.trigger, private_replies::system_word(if workflow.enabled { "enabled" } else { "disabled" }))).collect::<Vec<_>>().join("\n")
+                if workflows.is_empty() {
+                    "There are no workflows configured.".to_string()
+                } else {
+                    workflows
+                        .into_iter()
+                        .map(|workflow| {
+                            format!(
+                                "#{} **{}** · {} · {}",
+                                workflow.id,
+                                workflow.name,
+                                workflow.trigger,
+                                private_replies::system_word(if workflow.enabled {
+                                    "enabled"
+                                } else {
+                                    "disabled"
+                                })
+                            )
+                        })
+                        .collect::<Vec<_>>()
+                        .join("\n")
                 }
             }
             "workflow-dry-run" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 let id = option_i64(command, "id").unwrap_or(0);
                 let sample = option_string(command, "message").unwrap_or_default().trim();
                 if sample.len() > 2_000 {
-                    return respond(ctx, command, "A mensagem de teste não pode exceder 2000 caracteres.").await;
+                    return respond(
+                        ctx,
+                        command,
+                        "A mensagem de teste não pode exceder 2000 caracteres.",
+                    )
+                    .await;
                 }
                 let Some(workflow) = self.store.workflow(&guild_id.to_string(), id)? else {
                     return respond(ctx, command, "Workflow não encontrado neste servidor.").await;
@@ -9053,60 +10339,119 @@ impl Handler {
                 if !decision.matched {
                     format!("Dry run: workflow **{}** would not run.", workflow.name)
                 } else if let Some(reply) = decision.reply {
-                    format!("Dry run: workflow **{}** would reply:\n> {}", workflow.name, reply)
+                    format!(
+                        "Dry run: workflow **{}** would reply:\n> {}",
+                        workflow.name, reply
+                    )
                 } else if let Some(reaction) = decision.reaction {
-                    format!("Dry run: workflow **{}** would react with {}.", workflow.name, reaction)
+                    format!(
+                        "Dry run: workflow **{}** would react with {}.",
+                        workflow.name, reaction
+                    )
                 } else {
-                    format!("Dry run: workflow **{}** would not run ({}).", workflow.name, private_replies::system_word(&decision.reason))
+                    format!(
+                        "Dry run: workflow **{}** would not run ({}).",
+                        workflow.name,
+                        private_replies::system_word(&decision.reason)
+                    )
                 }
             }
             "workflow-toggle" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 let id = option_i64(command, "id").unwrap_or(0);
                 let enabled = option_bool(command, "enabled").unwrap_or(false);
-                if self.store.set_workflow_enabled(&guild_id.to_string(), id, enabled)? {
-                    format!("Workflow #{id} {}.", private_replies::system_word(if enabled { "enabled" } else { "disabled immediately" }))
+                if self
+                    .store
+                    .set_workflow_enabled(&guild_id.to_string(), id, enabled)?
+                {
+                    format!(
+                        "Workflow #{id} {}.",
+                        private_replies::system_word(if enabled {
+                            "enabled"
+                        } else {
+                            "disabled immediately"
+                        })
+                    )
                 } else {
                     "Workflow not found in this server.".to_string()
                 }
             }
             "workflow-delete" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 let id = option_i64(command, "id").unwrap_or(0);
-                if self.store.delete_workflow(&guild_id.to_string(), id)? { format!("Workflow #{id} deleted.") } else { "Workflow not found in this server.".to_string() }
+                if self.store.delete_workflow(&guild_id.to_string(), id)? {
+                    format!("Workflow #{id} deleted.")
+                } else {
+                    "Workflow not found in this server.".to_string()
+                }
             }
             "ticket-config" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 let guild_text = guild_id.to_string();
-                if let Some(role_id) = command.data.options.iter().find_map(|option| match option.value {
-                    CommandDataOptionValue::Role(role) if option.name == "staff_role" => Some(role),
-                    _ => None,
-                }) {
-                    self.store.set_setting(&guild_text, "support.ticket.staff_role_id", &role_id.to_string())?;
+                if let Some(role_id) =
+                    command
+                        .data
+                        .options
+                        .iter()
+                        .find_map(|option| match option.value {
+                            CommandDataOptionValue::Role(role) if option.name == "staff_role" => {
+                                Some(role)
+                            }
+                            _ => None,
+                        })
+                {
+                    self.store.set_setting(
+                        &guild_text,
+                        "support.ticket.staff_role_id",
+                        &role_id.to_string(),
+                    )?;
                 }
-                if let Some(channel_id) = command.data.options.iter().find_map(|option| match option.value {
-                    CommandDataOptionValue::Channel(channel) if option.name == "transcript_channel" => Some(channel),
-                    _ => None,
-                }) {
-                    self.store.set_setting(&guild_text, "support.ticket.transcript_channel_id", &channel_id.to_string())?;
+                if let Some(channel_id) =
+                    command
+                        .data
+                        .options
+                        .iter()
+                        .find_map(|option| match option.value {
+                            CommandDataOptionValue::Channel(channel)
+                                if option.name == "transcript_channel" =>
+                            {
+                                Some(channel)
+                            }
+                            _ => None,
+                        })
+                {
+                    self.store.set_setting(
+                        &guild_text,
+                        "support.ticket.transcript_channel_id",
+                        &channel_id.to_string(),
+                    )?;
                 }
                 if let Some(minutes) = option_i64(command, "sla_minutes") {
                     if !(5..=1_440).contains(&minutes) {
-                        return respond(ctx, command, "O SLA deve estar entre 5 e 1440 minutos.").await;
+                        return respond(ctx, command, "O SLA deve estar entre 5 e 1440 minutos.")
+                            .await;
                     }
-                    self.store.set_setting(&guild_text, "support.ticket.sla_ms", &(minutes * 60_000).to_string())?;
+                    self.store.set_setting(
+                        &guild_text,
+                        "support.ticket.sla_ms",
+                        &(minutes * 60_000).to_string(),
+                    )?;
                 }
                 "Ticket configuration saved.".to_string()
             }
             "ticket-panel" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
                 let guild_text = guild_id.to_string();
                 let plan = self
@@ -9127,23 +10472,27 @@ impl Handler {
                 let title = setting_string(&self.store, &guild_text, "support.ticket.panel_title")
                     .filter(|value| !value.trim().is_empty())
                     .unwrap_or_else(|| "Need support?".to_string());
-                let panel_channel = setting_string(&self.store, &guild_text, "support.ticket.panel_channel_id")
-                    .and_then(|id| id.parse::<u64>().ok())
-                    .filter(|id| *id > 0)
-                    .map(serenity::all::ChannelId::new)
-                    .unwrap_or(command.channel_id);
-                if !matches!(panel_channel.to_channel(&ctx.http).await?, serenity::all::Channel::Guild(ref channel) if channel.guild_id == guild_id) {
-                    return respond(ctx, command, "Choose a ticket panel channel in this server.").await;
+                let panel_channel =
+                    setting_string(&self.store, &guild_text, "support.ticket.panel_channel_id")
+                        .and_then(|id| id.parse::<u64>().ok())
+                        .filter(|id| *id > 0)
+                        .map(serenity::all::ChannelId::new)
+                        .unwrap_or(command.channel_id);
+                if !matches!(panel_channel.to_channel(&ctx.http).await?, serenity::all::Channel::Guild(ref channel) if channel.guild_id == guild_id)
+                {
+                    return respond(
+                        ctx,
+                        command,
+                        "Choose a ticket panel channel in this server.",
+                    )
+                    .await;
                 }
-                let description = setting_string(
-                    &self.store,
-                    &guild_text,
-                    "support.ticket.panel_description",
-                )
-                .filter(|value| !value.trim().is_empty())
-                .unwrap_or_else(|| {
-                    "Open a private ticket and the support team will help you.".to_string()
-                });
+                let description =
+                    setting_string(&self.store, &guild_text, "support.ticket.panel_description")
+                        .filter(|value| !value.trim().is_empty())
+                        .unwrap_or_else(|| {
+                            "Open a private ticket and the support team will help you.".to_string()
+                        });
                 let message = panel_channel
                     .send_message(
                         &ctx.http,
@@ -9175,9 +10524,13 @@ impl Handler {
             }
             "ticket-update" => {
                 let Some(_guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
-                let Some(ticket) = self.store.ticket_by_channel(&command.channel_id.to_string())? else {
+                let Some(ticket) = self
+                    .store
+                    .ticket_by_channel(&command.channel_id.to_string())?
+                else {
                     return respond(ctx, command, "Este canal não é um ticket do Helper.").await;
                 };
                 let priority = option_string(command, "priority").map(str::trim);
@@ -9194,7 +10547,12 @@ impl Handler {
                 if let Some(category) = category
                     && !(1..=50).contains(&category.len())
                 {
-                    return respond(ctx, command, "The category must be between 1 and 50 characters.").await;
+                    return respond(
+                        ctx,
+                        command,
+                        "The category must be between 1 and 50 characters.",
+                    )
+                    .await;
                 }
                 if let Some(note) = note
                     && note.len() > 2_000
@@ -9202,22 +10560,40 @@ impl Handler {
                     return respond(ctx, command, "The note cannot exceed 2,000 characters.").await;
                 }
                 if let Some(priority) = priority {
-                    self.store.set_ticket_priority(&ticket.channel_id, priority)?;
+                    self.store
+                        .set_ticket_priority(&ticket.channel_id, priority)?;
                 }
                 if let Some(category) = category {
-                    self.store.set_ticket_category(&ticket.channel_id, category)?;
+                    self.store
+                        .set_ticket_category(&ticket.channel_id, category)?;
                 }
                 if let Some(note) = note {
                     self.store.set_ticket_notes(&ticket.channel_id, note)?;
                 }
-                let updated = self.store.ticket_by_channel(&ticket.channel_id)?.ok_or_else(|| anyhow::anyhow!("ticket disappeared"))?;
-                format!("Ticket updated: category **{}**, priority **{}**{}.", updated.category, updated.priority, if updated.notes.is_empty() { String::new() } else { private_replies::current_text(" · internal note saved") })
+                let updated = self
+                    .store
+                    .ticket_by_channel(&ticket.channel_id)?
+                    .ok_or_else(|| anyhow::anyhow!("ticket disappeared"))?;
+                format!(
+                    "Ticket updated: category **{}**, priority **{}**{}.",
+                    updated.category,
+                    updated.priority,
+                    if updated.notes.is_empty() {
+                        String::new()
+                    } else {
+                        private_replies::current_text(" · internal note saved")
+                    }
+                )
             }
             "ticket-rate" => {
                 let Some(_guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
-                let Some(ticket) = self.store.ticket_by_channel(&command.channel_id.to_string())? else {
+                let Some(ticket) = self
+                    .store
+                    .ticket_by_channel(&command.channel_id.to_string())?
+                else {
                     return respond(ctx, command, "Este canal não é um ticket do Helper.").await;
                 };
                 if ticket.user_id != command.user.id.to_string() {
@@ -9237,9 +10613,15 @@ impl Handler {
             }
             "rolepanel" => {
                 let Some(guild_id) = command.guild_id else {
-                    return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
+                    return respond(ctx, command, "Este comando só pode ser usado num servidor.")
+                        .await;
                 };
-                if !feature_enabled(&self.store, &guild_id.to_string(), "community.role_panels", None) {
+                if !feature_enabled(
+                    &self.store,
+                    &guild_id.to_string(),
+                    "community.role_panels",
+                    None,
+                ) {
                     return respond(ctx, command, "Os painéis de cargos estão desativados neste servidor. Ativa-os no painel.").await;
                 }
                 let guild_text = guild_id.to_string();
@@ -9260,7 +10642,9 @@ impl Handler {
                 }
                 let title = option_string(command, "title")
                     .map(str::to_owned)
-                    .or_else(|| setting_string(&self.store, &guild_text, "community.role_panels.title"))
+                    .or_else(|| {
+                        setting_string(&self.store, &guild_text, "community.role_panels.title")
+                    })
                     .unwrap_or_else(|| "Choose your roles".to_string());
                 let selection_mode = setting_string(
                     &self.store,
@@ -9272,9 +10656,17 @@ impl Handler {
                 let guild_roles = guild_id.roles(&ctx.http).await?;
                 let mut buttons = Vec::new();
                 let mut role_ids = Vec::new();
-                let max_roles = setting_u64(&self.store, &guild_text, "community.role_panels.max_roles", 5).clamp(1, 5) as usize;
+                let max_roles = setting_u64(
+                    &self.store,
+                    &guild_text,
+                    "community.role_panels.max_roles",
+                    5,
+                )
+                .clamp(1, 5) as usize;
                 for name in ["role1", "role2", "role3", "role4", "role5"] {
-                    if role_ids.len() >= max_roles { break; }
+                    if role_ids.len() >= max_roles {
+                        break;
+                    }
                     if let Some(role_id) = command.data.options.iter().find_map(|option| {
                         (option.name == name).then_some(match option.value {
                             CommandDataOptionValue::Role(role) => role,
@@ -9295,12 +10687,9 @@ impl Handler {
                     }
                 }
                 if role_ids.is_empty() {
-                    let configured_roles = setting_string(
-                        &self.store,
-                        &guild_text,
-                        "community.role_panels.role_ids",
-                    )
-                    .unwrap_or_default();
+                    let configured_roles =
+                        setting_string(&self.store, &guild_text, "community.role_panels.role_ids")
+                            .unwrap_or_default();
                     for role_id in configured_roles
                         .split(',')
                         .map(str::trim)
@@ -9325,15 +10714,28 @@ impl Handler {
                 if buttons.is_empty() {
                     return respond(ctx, command, "Indica pelo menos um cargo válido.").await;
                 }
-                if !role_publisher_allowed(ctx, guild_id, command.user.id, &guild_roles, &role_ids).await.unwrap_or(false) {
-                    return respond(ctx, command, "Unable to perform the action; check permissions and role hierarchy.").await;
+                if !role_publisher_allowed(ctx, guild_id, command.user.id, &guild_roles, &role_ids)
+                    .await
+                    .unwrap_or(false)
+                {
+                    return respond(
+                        ctx,
+                        command,
+                        "Unable to perform the action; check permissions and role hierarchy.",
+                    )
+                    .await;
                 }
-                let panel_channel = setting_string(&self.store, &guild_text, "community.role_panels.channel_id")
-                    .and_then(|value| value.parse::<u64>().ok())
-                    .map(ChannelId::new)
-                    .unwrap_or(command.channel_id);
-                let description = setting_string(&self.store, &guild_text, "community.role_panels.description")
-                    .filter(|value| !value.trim().is_empty());
+                let panel_channel =
+                    setting_string(&self.store, &guild_text, "community.role_panels.channel_id")
+                        .and_then(|value| value.parse::<u64>().ok())
+                        .map(ChannelId::new)
+                        .unwrap_or(command.channel_id);
+                let description = setting_string(
+                    &self.store,
+                    &guild_text,
+                    "community.role_panels.description",
+                )
+                .filter(|value| !value.trim().is_empty());
                 let message = panel_channel
                     .send_message(
                         &ctx.http,

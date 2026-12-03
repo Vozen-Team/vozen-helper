@@ -26,15 +26,12 @@ pub(super) const HELPER: &[(&str, &str)] = &[
         "/ping",
         "Tell the user to run Vozen Helper /ping without options in the affected Discord server. If it replies Pong, that confirms it responded to this command in that server. The Pong reply contains no numeric latency value. Do not claim the bot is currently online or that any particular module works.",
     ),
+    ("/language", HELPER_LANGUAGE),
     (
-        "/language",
-        HELPER_LANGUAGE,
+        "/help",
+        "Use Vozen Helper /help with no options to see the module groups when Help is enabled. With the default settings it points to /modules to see what is enabled and /dashboard to open the configuration panel. The Help dashboard toggles control whether those command hints appear. If disabled, ask a server manager to enable Help in the Helper dashboard or use /modules to see what is enabled.",
     ),
-    ("/help", "Use Vozen Helper /help with no options to see the module groups when Help is enabled. With the default settings it points to /modules to see what is enabled and /dashboard to open the configuration panel. The Help dashboard toggles control whether those command hints appear. If disabled, ask a server manager to enable Help in the Helper dashboard or use /modules to see what is enabled."),
-    (
-        "/setup",
-        HELPER_SETUP,
-    ),
+    ("/setup", HELPER_SETUP),
     (
         "/modules",
         "Run Vozen Helper /modules without options to see which modules are enabled or disabled in this server. The reply is private and read-only. It reports settings and does not test whether an individual feature works.",
@@ -123,7 +120,10 @@ pub(super) const HELPER: &[(&str, &str)] = &[
         "/purge",
         "Explain that Vozen Helper /purge immediately deletes recent messages in the current channel. It requires Manage Messages and the integer option count. The server moderation policy can impose a lower cap than 100 messages. Give the exact option name count, and explain the effect before suggesting a command. Do not ask for message contents.",
     ),
-    ("/afk", "In Vozen Helper, use /afk with the optional reason option to set your away status in this server. Run /afk without options to clear it. This requires the Reminders feature. Use the exact option name reason and do not ask the user for their real reason."),
+    (
+        "/afk",
+        "In Vozen Helper, use /afk with the optional reason option to set your away status in this server. Run /afk without options to clear it. This requires the Reminders feature. Use the exact option name reason and do not ask the user for their real reason.",
+    ),
     (
         "/remind",
         "In Vozen Helper, fill the required time and text fields. For a delay use /remind time:10m text:Team meeting. For a clock time use 24-hour HH:MM, for example /remind time:09:30 text:Team meeting. This schedules the next occurrence in the server's fixed UTC offset. In the Helper dashboard, the field is labelled Reminder timezone. Fixed offsets stay the same across daylight saving changes. Helper posts in the channel where it was scheduled. Daily or weekly repetition and mentions depend on the server's Reminders settings. For a daily reminder, fill time and text and choose Daily in repeat. For a weekly reminder, choose Weekly. If recurring reminders are disabled, ask a server manager to check Reminders settings. Leave repeat empty for a one-off reminder. Preserve the exact command options, Reminder timezone and choice labels Daily and Weekly.",
@@ -395,8 +395,14 @@ pub(super) const MUSIC: &[(&str, &str)] = &[
         "/nowplaying",
         "Join the same voice channel as Vozen Music and use /nowplaying to see the current track, artist, license and source. Access: Free.",
     ),
-    ("/pause", "Join the same voice channel as Vozen Music and use /pause to pause the station. Access: Free."),
-    ("/resume", "Join the same voice channel as Vozen Music and use /resume to resume the station after pausing. Access: Free."),
+    (
+        "/pause",
+        "Join the same voice channel as Vozen Music and use /pause to pause the station. Access: Free.",
+    ),
+    (
+        "/resume",
+        "Join the same voice channel as Vozen Music and use /resume to resume the station after pausing. Access: Free.",
+    ),
     (
         "/skip",
         "The public Vozen plan comparison lists Music track skipping under personal Plus and server Premium. Start a station with /play if needed and join the same voice channel as Vozen Music. Run /skip without options. The server's skip settings determine who can skip and whether it skips immediately or records a vote. When plan checks are configured, personal Vozen Plus or active server Vozen Premium lets an eligible listener start a vote or skip immediately. In Majority vote, an eligible Free listener can join an already started vote without opening one. A successful skip does not establish a subscription. Do not claim to know the user's plan or server settings, or treat a command response as proof of an active plan.",
@@ -413,7 +419,10 @@ pub(super) const MUSIC: &[(&str, &str)] = &[
         "/sleep",
         "Use /sleep while a station is active and you are in the same voice channel as Vozen Music. The minutes option accepts 1 to 720. Use exactly /sleep minutes:30 to stop shared playback after 30 minutes. Run /sleep without options to check the timer or /sleep cancel:true to cancel it without stopping playback. Give both examples and explain that minutes and cancel:true cannot be used together.",
     ),
-    ("/panel", "Join the same voice channel as Vozen Music and use /panel. The bot posts a fresh player panel in that voice channel's chat. Access: Free."),
+    (
+        "/panel",
+        "Join the same voice channel as Vozen Music and use /panel. The bot posts a fresh player panel in that voice channel's chat. Access: Free.",
+    ),
     (
         "/like",
         "For Vozen Music, join the same voice channel as the bot while a station is playing and run /like without options. It sets the current recording to Liked for you in this server and confirms privately. To toggle a like, press the heart in the player, or use /library to remove a rating by its recording ID.",
@@ -450,8 +459,14 @@ pub(super) const MUSIC: &[(&str, &str)] = &[
         "/settings",
         "Run Vozen Music /settings without options to get a private link to the current server's Music dashboard. This opens settings and does not apply any changes. If it takes you to Your account on Vozen.org, open Manage Vozen Music when signed in, or use Log in with Discord if prompted. Select the intended server if the picker appears. The dashboard includes skip rules, voting and moderator roles.",
     ),
-    ("/help", "Run Vozen Music /help to see the command groups in Discord, or open Commands on Vozen.org and select Vozen Music. The curated stations are available for free. Some features depend on the plan; use the public Premium comparison to check them."),
-    ("/support", "Run Vozen Music /support to get the invite to the Vozen Support Discord. The command only points to the support server. To get help, open the server and start a support ticket."),
+    (
+        "/help",
+        "Run Vozen Music /help to see the command groups in Discord, or open Commands on Vozen.org and select Vozen Music. The curated stations are available for free. Some features depend on the plan; use the public Premium comparison to check them.",
+    ),
+    (
+        "/support",
+        "Run Vozen Music /support to get the invite to the Vozen Support Discord. The command only points to the support server. To get help, open the server and start a support ticket.",
+    ),
     (
         "/invite",
         "Run Vozen Music /invite to get the Discord authorization link. Open it, pick the intended server and review Discord's authorization prompt. If Music is not already available where you are, open the Vozen Music page on Vozen.org and choose Add to Discord. Do not claim the installation has happened.",
@@ -523,10 +538,7 @@ pub(super) const TTS: &[(&str, &str)] = &[
         "/queue resume",
         "Use Vozen TTS /queue resume without other options to continue paused audio. It requires Manage Server and being in the same voice channel as Vozen TTS.",
     ),
-    (
-        "/shut-up",
-        TTS_STOP_PLAYBACK,
-    ),
+    ("/shut-up", TTS_STOP_PLAYBACK),
     (
         "/laugh",
         "Join a voice channel and use /join to bring Vozen TTS into the same call. Then run /laugh without options to hear it laugh in your current voice.",
@@ -539,10 +551,7 @@ pub(super) const TTS: &[(&str, &str)] = &[
         "/rizz",
         "Use Vozen TTS /rizz for a pickup line. It is available with personal Vozen Plus or Vozen Premium for the server. Use the exact plan names Vozen Plus and Vozen Premium. Join the same Discord voice channel as Vozen TTS, using /join if needed. State that language and engine are required and sound is optional for the ending effect. Keep language, engine and sound verbatim in every reply language. Do not claim to know the user's subscription.",
     ),
-    (
-        "/sound",
-        TTS_SOUNDBOARD,
-    ),
+    ("/sound", TTS_SOUNDBOARD),
     (
         "/8-ball",
         "For /8-ball, enter a yes-or-no question in question, choose English in language and Piper in engine. All three options are required. Example question: Will it rain tomorrow? The command can reply in text without joining a voice channel. Use the concrete example and keep the Discord option names and choices as written.",
@@ -587,10 +596,7 @@ pub(super) const TTS: &[(&str, &str)] = &[
         "/privacy erase",
         "In Vozen TTS, /privacy erase first opens a private confirmation with a Cancel option. Confirming deletes eligible personal settings, preferences, consent, stats and active free vote rewards. Paid rights and required financial records can remain, as can time-limited pseudonymous vote and current-month quota counters. Do not claim all records are erased.",
     ),
-    (
-        "/translate",
-        TTS_TRANSLATION_GUIDANCE,
-    ),
+    ("/translate", TTS_TRANSLATION_GUIDANCE),
     (
         "/translate text",
         "/translate text translates one text privately with a configured provider, even if automatic translation is off. Explicitly say no voice call is needed. Use the required text option (up to 1000 characters). The optional locale selects a target language such as en or pt. Do not claim to know whether the provider is configured.",
@@ -603,10 +609,7 @@ pub(super) const TTS: &[(&str, &str)] = &[
         "/translate speak-language",
         "Explain that /translate speak-language saves a personal preference, but the current Vozen TTS playback does not use it. The bot will not translate its speech through this setting. To save English, use exactly /translate speak-language locale:en. To clear the preference, use exactly /translate speak-language locale:off. Keep both exact examples. If a translation provider is configured, /translate text can translate text privately as a written alternative.",
     ),
-    (
-        "/translate status",
-        TTS_TRANSLATION_STATUS,
-    ),
+    ("/translate status", TTS_TRANSLATION_STATUS),
     (
         "/translate enable",
         "With Manage Server, use /translate enable without options to turn on automatic written translations between channels. It requires a configured provider and at least one valid channel mapping. Use /translate status to check the provider and /translate map-list to see saved mappings. Do not claim enabling translation configures the provider or makes the bot speak translated messages.",
@@ -631,10 +634,7 @@ pub(super) const TTS: &[(&str, &str)] = &[
         "/translate map-list",
         "With Manage Server, run /translate map-list without options to view the server's current channel translation mappings.",
     ),
-    (
-        "/translate preview",
-        TTS_TRANSLATION_PREVIEW,
-    ),
+    ("/translate preview", TTS_TRANSLATION_PREVIEW),
     (
         "/translate opt-out",
         "Use /translate opt-out active:true to exclude your own messages from Vozen TTS automatic translation in this server. Use /translate opt-out active:false to allow your messages to be eligible again under the server settings. This is a personal preference. Give both exact boolean examples.",
@@ -719,10 +719,7 @@ pub(super) const TTS: &[(&str, &str)] = &[
         "/voice reset",
         "In Vozen TTS, /voice reset takes no options and clears your saved personal voice (model, speed and engine) in this server. Future speech follows the applicable defaults. The user's spoken nickname and the server default stay set. To clear only the spoken nickname, use /voice nickname without options. Keep /voice reset and /voice nickname verbatim.",
     ),
-    (
-        "/voice detection",
-        TTS_VOICE_DETECTION,
-    ),
+    ("/voice detection", TTS_VOICE_DETECTION),
     (
         "/voice opt-out",
         "To stop Vozen TTS automatically reading your messages in this server, run exactly /voice opt-out. This subcommand takes no options. It changes your personal automatic reading preference. You can still explicitly request speech with /tts.",
@@ -739,10 +736,7 @@ pub(super) const TTS: &[(&str, &str)] = &[
         "/voice nickname",
         "Explain in two sentences. First, /voice nickname with the optional name option (up to 40 characters) sets what the bot calls the member when speaker announcements are enabled. Second, /voice nickname without options restores the member's Discord display name in that server and keeps their selected TTS voice, speed and engine. Keep name verbatim.",
     ),
-    (
-        "/voice effect",
-        TTS_VOICE_EFFECT,
-    ),
+    ("/voice effect", TTS_VOICE_EFFECT),
     (
         "/config",
         "Explain that Vozen TTS /config groups the current server settings and takes a subcommand. A member with Manage Server can run /config show without options for a private read-only view. Settings include the reading channel, automatic reading, character limit, and server default voice. If the question is broad, ask which setting they want to change and give no mutating command or reset.",
@@ -751,10 +745,7 @@ pub(super) const TTS: &[(&str, &str)] = &[
         "/config tts-channel",
         "With Manage Server, use Vozen TTS /config tts-channel and select a text channel in the required channel option. Name that option exactly channel, even in Portuguese. Then use /config show to check the saved TTS channel and Auto-read. Selecting a channel does not turn on Auto-read if it is off.",
     ),
-    (
-        "/config auto-read",
-        TTS_AUTO_READ,
-    ),
+    ("/config auto-read", TTS_AUTO_READ),
     (
         "/config max-chars",
         "Explain that Vozen TTS sets the maximum characters per message with /config max-chars. Cover all three limits: the server default before configuration is 300 characters; /config max-chars accepts the required integer option value from 1 to 2000 and requires Manage Server, for example /config max-chars value:500; /tts-file uses an independent limit of 500 characters in its required text option and does not require joining a voice call. A configured server may differ from the default: /config show with Manage Server reads its current value. State all three limits even when the question mentions the command.",
@@ -783,10 +774,7 @@ pub(super) const TTS: &[(&str, &str)] = &[
         "/config x-said",
         "Use /config x-said active:true to announce the speaker before each message. To disable it use /config x-said active:false. Both require Manage Server.",
     ),
-    (
-        "/config auto-join",
-        TTS_AUTO_JOIN,
-    ),
+    ("/config auto-join", TTS_AUTO_JOIN),
     (
         "/config read-bots",
         "With Manage Server, use Vozen TTS /config read-bots active:true to allow messages from other bots and webhooks through the bot-message filter, or /config read-bots active:false to block them by default. Read bots/webhooks is off by default and shown in /config show. The message must still meet the normal TTS reading conditions, and a channel profile can override the server setting for reading. Give both exact boolean examples.",
@@ -815,10 +803,7 @@ pub(super) const TTS: &[(&str, &str)] = &[
         "/config greet",
         "With Manage Server, use /config greet active:true to greet people by name when they join the voice channel, or /config greet active:false to turn the greeting off. The active option is required. Use /config show to check Greet on join. To change only the language, use /config greet-language.",
     ),
-    (
-        "/config greet-language",
-        TTS_GREETING_LANGUAGE,
-    ),
+    ("/config greet-language", TTS_GREETING_LANGUAGE),
     (
         "/config default-voice",
         "With Manage Server, use Vozen TTS /config default-voice and choose a supported Piper voice in the required model option. This sets a server fallback for members without a personal voice. Check Default voice in /config show. Keep model verbatim and do not suggest that the server fallback replaces saved personal voices.",
@@ -864,14 +849,26 @@ pub(super) const TTS: &[(&str, &str)] = &[
         "/game",
         "Vozen TTS offers minigames in text or voice. Use /game list for the available games and /game play to open the picker. /game stop ends an active game. /game stats shows your own game stats and /game leaderboard shows the server ranking.",
     ),
-    ("/game play", "Run Vozen TTS /game play without options. Choose a game such as Hangman, select Piper if desired, and select Start game. Hangman can be played in text outside voice. Follow the game instructions in the thread or channel where the board appears. If there is no board, the starter or someone with Manage Server can run /game stop, then retry where Vozen TTS can post messages."),
-    ("/game stop", "The person who started the game, or someone with Manage Server, can run /game stop without options to end the current game. A second /game stop reports that no game is running."),
-    ("/game list", "Run Vozen TTS /game list without options to see the minigames. Use /game play to open the game picker after choosing."),
+    (
+        "/game play",
+        "Run Vozen TTS /game play without options. Choose a game such as Hangman, select Piper if desired, and select Start game. Hangman can be played in text outside voice. Follow the game instructions in the thread or channel where the board appears. If there is no board, the starter or someone with Manage Server can run /game stop, then retry where Vozen TTS can post messages.",
+    ),
+    (
+        "/game stop",
+        "The person who started the game, or someone with Manage Server, can run /game stop without options to end the current game. A second /game stop reports that no game is running.",
+    ),
+    (
+        "/game list",
+        "Run Vozen TTS /game list without options to see the minigames. Use /game play to open the game picker after choosing.",
+    ),
     (
         "/game leaderboard",
         "Run Vozen TTS /game leaderboard without options to see this server's game ranking. Use /game stats to see your own game stats.",
     ),
-    ("/game stats", "Run Vozen TTS /game stats without options to view your own game stats. Use /game leaderboard for the server ranking."),
+    (
+        "/game stats",
+        "Run Vozen TTS /game stats without options to view your own game stats. Use /game leaderboard for the server ranking.",
+    ),
     (
         "/pronunciation",
         "Vozen TTS /pronunciation affects only your messages. There are 3 personal entries on Free and 50 with personal Vozen Plus or server Vozen Premium. Keep the exact plan names Vozen Plus and Vozen Premium, and do not call the personal plan Premium. Run /pronunciation list without options to see your entries and your current limit. Use /pronunciation add to add or edit, or /pronunciation remove with term. Do not assume the user's plan.",
