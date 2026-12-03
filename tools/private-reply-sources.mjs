@@ -98,7 +98,7 @@ if(process.argv.includes('--check')) {
       }
     }
     const words=JSON.parse(fs.readFileSync(directory+locale+'.words.json','utf8'));
-    assert.deepEqual(Object.keys(words).sort(),['complete','pending','none','enabled','disabled','reacts','replies','disabled immediately','registered','checked_in','credits','exports','erasure','invalid_reaction','unsupported_action','First steps','Regular','Community pillar'].sort(),locale+' words');
+    assert.deepEqual(Object.keys(words).sort(),['complete','pending','none','enabled','disabled','reacts','replies','disabled immediately','registered','checked_in','waitlisted','credits','exports','erasure','invalid_reaction','unsupported_action','First steps','Regular','Community pillar'].sort(),locale+' words');
     assert.ok(Object.values(words).every(word=>typeof word==='string'&&word.trim()));
   }
   console.log(`PASS ${locales.length} locales, ${Object.keys(declared).length} reply templates, status words, keys, slots and Discord tokens`);

@@ -14,5 +14,8 @@
 "r_eb4a6ce8e56d":" mit Namen der Einladenden",
 "r_f22ae96535a7":" (nur animierte)",
 "r_fe6ebea0bf5e":" · interne Notiz gespeichert",
-  "r_4aeacdd823e2": "Creator Channel: <#{0}>. Tritt bei, um deinen Raum zu erstellen."
+  "r_4aeacdd823e2": "Creator Channel: <#{0}>. Tritt bei, um deinen Raum zu erstellen.",
+  "r_11fea246bc0a": "Verwaltungsoberfläche: https://vozen.org/panel/helper/#/servers",
+  "r_3cc9795097c1": "Der Assistent konnte noch nicht pausiert werden. Klicke erneut auf Claim.",
+  "r_9547fb59762d": "Ticket übernommen. KI-Antworten sind für dieses Ticket pausiert."
 }

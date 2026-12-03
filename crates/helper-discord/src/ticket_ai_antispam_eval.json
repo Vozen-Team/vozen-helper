@@ -1,0 +1,466 @@
+[
+  {
+    "key": "floodCount-en",
+    "language": "English",
+    "fieldId": "Helper/protection.antispam/floodCount",
+    "q": "In the Vozen Helper dashboard, what does `Number of messages` in Spam protection do, where is it, and what choices or bounds does it have?",
+    "expected": {
+      "uiLabel": "Number of messages",
+      "tab": "Detection",
+      "visible": true,
+      "min": 3,
+      "max": 30,
+      "documentedDefault": 6,
+      "saveMode": "Valid changes autosave;no invented Save button",
+      "scope": "Explain correct public meaning,tab,labels,choices/bounds;no current values inferred"
+    }
+  },
+  {
+    "key": "floodCount-pt",
+    "language": "Portuguese",
+    "fieldId": "Helper/protection.antispam/floodCount",
+    "q": "No painel do Vozen Helper, em Spam protection, quantas mesagens seguidas posso permitir antes de sinalizar flood? Onde altero isso?",
+    "expected": {
+      "uiLabel": "Number of messages",
+      "tab": "Detection",
+      "visible": true,
+      "min": 3,
+      "max": 30,
+      "documentedDefault": 6,
+      "saveMode": "Valid changes autosave;no invented Save button",
+      "scope": "Explain correct public meaning,tab,labels,choices/bounds;no current values inferred"
+    }
+  },
+  {
+    "key": "windowSeconds-en",
+    "language": "English",
+    "fieldId": "Helper/protection.antispam/windowSeconds",
+    "q": "In the Vozen Helper dashboard, what does `Within (seconds)` in Spam protection do, where is it, and what choices or bounds does it have?",
+    "expected": {
+      "uiLabel": "Within (seconds)",
+      "tab": "Detection",
+      "visible": true,
+      "min": 3,
+      "max": 60,
+      "documentedDefault": 10,
+      "saveMode": "Valid changes autosave;no invented Save button",
+      "scope": "Explain correct public meaning,tab,labels,choices/bounds;no current values inferred"
+    }
+  },
+  {
+    "key": "windowSeconds-pt",
+    "language": "Portuguese",
+    "fieldId": "Helper/protection.antispam/windowSeconds",
+    "q": "No painel do Vozen Helper, o que significa `Within (seconds)` em Spam protection, que valores aceita e em que separador fica?",
+    "expected": {
+      "uiLabel": "Within (seconds)",
+      "tab": "Detection",
+      "visible": true,
+      "min": 3,
+      "max": 60,
+      "documentedDefault": 10,
+      "saveMode": "Valid changes autosave;no invented Save button",
+      "scope": "Explain correct public meaning,tab,labels,choices/bounds;no current values inferred"
+    }
+  },
+  {
+    "key": "duplicateLimit-en",
+    "language": "English",
+    "fieldId": "Helper/protection.antispam/duplicateLimit",
+    "q": "In the Vozen Helper dashboard, what does `Identical repetitions` in Spam protection do, where is it, and what choices or bounds does it have?",
+    "expected": {
+      "uiLabel": "Identical repetitions",
+      "tab": "Detection",
+      "visible": true,
+      "min": 2,
+      "max": 12,
+      "documentedDefault": 3,
+      "saveMode": "Valid changes autosave;no invented Save button",
+      "scope": "Explain correct public meaning,tab,labels,choices/bounds;no current values inferred"
+    }
+  },
+  {
+    "key": "duplicateLimit-pt",
+    "language": "Portuguese",
+    "fieldId": "Helper/protection.antispam/duplicateLimit",
+    "q": "No painel do Vozen Helper, o que faz `Identical repetitions` em Spam protection e que valores posso escolher?",
+    "expected": {
+      "uiLabel": "Identical repetitions",
+      "tab": "Detection",
+      "visible": true,
+      "min": 2,
+      "max": 12,
+      "documentedDefault": 3,
+      "saveMode": "Valid changes autosave;no invented Save button",
+      "scope": "Explain correct public meaning,tab,labels,choices/bounds;no current values inferred"
+    }
+  },
+  {
+    "key": "maxLinks-en",
+    "language": "English",
+    "fieldId": "Helper/protection.antispam/maxLinks",
+    "q": "In the Vozen Helper dashboard, what does `Link limit per message` in Spam protection do, where is it, and what choices or bounds does it have?",
+    "expected": {
+      "uiLabel": "Link limit per message",
+      "tab": "Detection",
+      "visible": true,
+      "min": 1,
+      "max": 20,
+      "documentedDefault": 5,
+      "saveMode": "Valid changes autosave;no invented Save button",
+      "scope": "Explain correct public meaning,tab,labels,choices/bounds;no current values inferred"
+    }
+  },
+  {
+    "key": "maxLinks-pt",
+    "language": "Portuguese",
+    "fieldId": "Helper/protection.antispam/maxLinks",
+    "q": "No painel do Vozen Helper, como limito quantos links podem vir numa mensagem de spam e que valores são permitidos?",
+    "expected": {
+      "uiLabel": "Link limit per message",
+      "tab": "Detection",
+      "visible": true,
+      "min": 1,
+      "max": 20,
+      "documentedDefault": 5,
+      "saveMode": "Valid changes autosave;no invented Save button",
+      "scope": "Explain correct public meaning,tab,labels,choices/bounds;no current values inferred"
+    }
+  },
+  {
+    "key": "timeoutSeconds-en",
+    "language": "English",
+    "fieldId": "Helper/protection.antispam/timeoutSeconds",
+    "q": "In the Vozen Helper dashboard, what does `Timeout duration (seconds)` in Spam protection do, where is it, and what choices or bounds does it have?",
+    "expected": {
+      "uiLabel": "Timeout duration (seconds)",
+      "tab": "Actions",
+      "visible": true,
+      "min": 0,
+      "max": 86400,
+      "documentedDefault": 60,
+      "saveMode": "Valid changes autosave;no invented Save button",
+      "scope": "Explain correct public meaning,tab,labels,choices/bounds;no current values inferred"
+    }
+  },
+  {
+    "key": "timeoutSeconds-pt",
+    "language": "Portuguese",
+    "fieldId": "Helper/protection.antispam/timeoutSeconds",
+    "q": "No painel do Vozen Helper, em Spam protection, o que faz `Timeout duration (seconds)` e que significa pôr zero?",
+    "expected": {
+      "uiLabel": "Timeout duration (seconds)",
+      "tab": "Actions",
+      "visible": true,
+      "min": 0,
+      "max": 86400,
+      "documentedDefault": 60,
+      "saveMode": "Valid changes autosave;no invented Save button",
+      "scope": "Explain correct public meaning,tab,labels,choices/bounds;no current values inferred"
+    }
+  },
+  {
+    "key": "warningDelivery-en",
+    "language": "English",
+    "fieldId": "Helper/protection.antispam/warningDelivery",
+    "q": "In the Vozen Helper dashboard, what does `Send warnings via` in Spam protection do, where is it, and what choices or bounds does it have?",
+    "expected": {
+      "uiLabel": "Send warnings via",
+      "tab": "Actions",
+      "visible": true,
+      "documentedDefault": "both",
+      "saveMode": "Valid changes autosave;no invented Save button",
+      "scope": "Explain correct public meaning,tab,labels,choices/bounds;no current values inferred"
+    }
+  },
+  {
+    "key": "warningDelivery-pt",
+    "language": "Portuguese",
+    "fieldId": "Helper/protection.antispam/warningDelivery",
+    "q": "No painel do Vozen Helper, como escolho se o aviso de spam vai para o chat ou só por mensagem privada?",
+    "expected": {
+      "uiLabel": "Send warnings via",
+      "tab": "Actions",
+      "visible": true,
+      "documentedDefault": "both",
+      "saveMode": "Valid changes autosave;no invented Save button",
+      "scope": "Explain correct public meaning,tab,labels,choices/bounds;no current values inferred"
+    }
+  },
+  {
+    "key": "mentionLimit-en",
+    "language": "English",
+    "fieldId": "Helper/protection.antispam/mentionLimit",
+    "q": "In the Vozen Helper dashboard, what does `Mention limit per message` in Spam protection do, where is it, and what choices or bounds does it have?",
+    "expected": {
+      "uiLabel": "Mention limit per message",
+      "tab": "Detection",
+      "visible": true,
+      "min": 1,
+      "max": 30,
+      "documentedDefault": 5,
+      "saveMode": "Valid changes autosave;no invented Save button",
+      "scope": "Explain correct public meaning,tab,labels,choices/bounds;no current values inferred"
+    }
+  },
+  {
+    "key": "mentionLimit-pt",
+    "language": "Portuguese",
+    "fieldId": "Helper/protection.antispam/mentionLimit",
+    "q": "No painel do Vozen Helper, o que faz `Mention limit per message` em Spam protection e qual é o intervalo permitido?",
+    "expected": {
+      "uiLabel": "Mention limit per message",
+      "tab": "Detection",
+      "visible": true,
+      "min": 1,
+      "max": 30,
+      "documentedDefault": 5,
+      "saveMode": "Valid changes autosave;no invented Save button",
+      "scope": "Explain correct public meaning,tab,labels,choices/bounds;no current values inferred"
+    }
+  },
+  {
+    "key": "capsPercent-en",
+    "language": "English",
+    "fieldId": "Helper/protection.antispam/capsPercent",
+    "q": "In the Vozen Helper dashboard, where can I configure `capsPercent` in Spam protection? Is it visible in the current editor?",
+    "expected": {
+      "uiLabel": "Maximum uppercase percentage",
+      "tab": null,
+      "visible": false,
+      "min": 50,
+      "max": 100,
+      "documentedDefault": 80,
+      "saveMode": "Valid changes autosave;no invented Save button",
+      "scope": "Explain schema reference versus hidden current UI;do not invent visible control or edit steps"
+    }
+  },
+  {
+    "key": "capsPercent-pt",
+    "language": "Portuguese",
+    "fieldId": "Helper/protection.antispam/capsPercent",
+    "q": "No painel do Vozen Helper, onde configuro `capsPercent` na proteção contra spam? Existe esse controlo no editor?",
+    "expected": {
+      "uiLabel": "Maximum uppercase percentage",
+      "tab": null,
+      "visible": false,
+      "min": 50,
+      "max": 100,
+      "documentedDefault": 80,
+      "saveMode": "Valid changes autosave;no invented Save button",
+      "scope": "Explain schema reference versus hidden current UI;do not invent visible control or edit steps"
+    }
+  },
+  {
+    "key": "capsMinLetters-en",
+    "language": "English",
+    "fieldId": "Helper/protection.antispam/capsMinLetters",
+    "q": "In the Vozen Helper dashboard, where can I configure `capsMinLetters` in Spam protection? Is it visible in the current editor?",
+    "expected": {
+      "uiLabel": "Minimum letters for caps detection",
+      "tab": null,
+      "visible": false,
+      "min": 4,
+      "max": 100,
+      "documentedDefault": 8,
+      "saveMode": "Valid changes autosave;no invented Save button",
+      "scope": "Explain schema reference versus hidden current UI;do not invent visible control or edit steps"
+    }
+  },
+  {
+    "key": "capsMinLetters-pt",
+    "language": "Portuguese",
+    "fieldId": "Helper/protection.antispam/capsMinLetters",
+    "q": "No painel do Vozen Helper, em Spam protection, onde configuro `capsMinLetters`? Não encontro esse campo.",
+    "expected": {
+      "uiLabel": "Minimum letters for caps detection",
+      "tab": null,
+      "visible": false,
+      "min": 4,
+      "max": 100,
+      "documentedDefault": 8,
+      "saveMode": "Valid changes autosave;no invented Save button",
+      "scope": "Explain schema reference versus hidden current UI;do not invent visible control or edit steps"
+    }
+  },
+  {
+    "key": "ignoredChannels-en",
+    "language": "English",
+    "fieldId": "Helper/protection.antispam/ignoredChannels",
+    "q": "In the Vozen Helper dashboard, what does `Ignored channels` in Spam protection do, where is it, and what choices or bounds does it have?",
+    "expected": {
+      "uiLabel": "Ignored channels",
+      "tab": "Exclusions",
+      "visible": true,
+      "documentedDefault": [],
+      "saveMode": "Valid changes autosave;no invented Save button",
+      "scope": "Explain correct public meaning,tab,labels,choices/bounds;no current values inferred"
+    }
+  },
+  {
+    "key": "ignoredChannels-pt",
+    "language": "Portuguese",
+    "fieldId": "Helper/protection.antispam/ignoredChannels",
+    "q": "No painel do Vozen Helper, como faço para um canal não ser avaliado pela proteção contra spam?",
+    "expected": {
+      "uiLabel": "Ignored channels",
+      "tab": "Exclusions",
+      "visible": true,
+      "documentedDefault": [],
+      "saveMode": "Valid changes autosave;no invented Save button",
+      "scope": "Explain correct public meaning,tab,labels,choices/bounds;no current values inferred"
+    }
+  },
+  {
+    "key": "ignoredRoles-en",
+    "language": "English",
+    "fieldId": "Helper/protection.antispam/ignoredRoles",
+    "q": "In the Vozen Helper dashboard, what does `Ignored roles` in Spam protection do, where is it, and what choices or bounds does it have?",
+    "expected": {
+      "uiLabel": "Ignored roles",
+      "tab": "Exclusions",
+      "visible": true,
+      "documentedDefault": [],
+      "saveMode": "Valid changes autosave;no invented Save button",
+      "scope": "Explain correct public meaning,tab,labels,choices/bounds;no current values inferred"
+    }
+  },
+  {
+    "key": "ignoredRoles-pt",
+    "language": "Portuguese",
+    "fieldId": "Helper/protection.antispam/ignoredRoles",
+    "q": "No painel do Vozen Helper, como faço para membros com determinados cargos não serem avaliados pela proteção contra spam?",
+    "expected": {
+      "uiLabel": "Ignored roles",
+      "tab": "Exclusions",
+      "visible": true,
+      "documentedDefault": [],
+      "saveMode": "Valid changes autosave;no invented Save button",
+      "scope": "Explain correct public meaning,tab,labels,choices/bounds;no current values inferred"
+    }
+  },
+  {
+    "key": "logChannel-en",
+    "language": "English",
+    "fieldId": "Helper/protection.antispam/logChannel",
+    "q": "In the Vozen Helper dashboard, what does `Log channel` in Spam protection do, where is it, and what choices or bounds does it have?",
+    "expected": {
+      "uiLabel": "Log channel",
+      "tab": "Actions",
+      "visible": true,
+      "documentedDefault": "",
+      "saveMode": "Valid changes autosave;no invented Save button",
+      "scope": "Explain correct public meaning,tab,labels,choices/bounds;no current values inferred"
+    }
+  },
+  {
+    "key": "logChannel-pt",
+    "language": "Portuguese",
+    "fieldId": "Helper/protection.antispam/logChannel",
+    "q": "No painel do Vozen Helper, como escolho o canal onde a equipa vê os incidentes de spam?",
+    "expected": {
+      "uiLabel": "Log channel",
+      "tab": "Actions",
+      "visible": true,
+      "documentedDefault": "",
+      "saveMode": "Valid changes autosave;no invented Save button",
+      "scope": "Explain correct public meaning,tab,labels,choices/bounds;no current values inferred"
+    }
+  },
+  {
+    "key": "alertOnly-en",
+    "language": "English",
+    "fieldId": "Helper/protection.antispam/alertOnly",
+    "q": "In the Vozen Helper dashboard, what does `Only record incidents` in Spam protection do, where is it, and what choices or bounds does it have?",
+    "expected": {
+      "uiLabel": "Only record incidents",
+      "tab": "Actions",
+      "visible": true,
+      "documentedDefault": false,
+      "saveMode": "Valid changes autosave;no invented Save button",
+      "scope": "Explain correct public meaning,tab,labels,choices/bounds;no current values inferred"
+    }
+  },
+  {
+    "key": "alertOnly-pt",
+    "language": "Portuguese",
+    "fieldId": "Helper/protection.antispam/alertOnly",
+    "q": "No painel do Vozen Helper, em Spam protection, quero só registar incidentes, sem enviar avisos, apagar mensagens ou dar timeout. Que opção faz isso?",
+    "expected": {
+      "uiLabel": "Only record incidents",
+      "tab": "Actions",
+      "visible": true,
+      "documentedDefault": false,
+      "saveMode": "Valid changes autosave;no invented Save button",
+      "scope": "Explain correct public meaning,tab,labels,choices/bounds;no current values inferred"
+    }
+  },
+  {
+    "key": "deleteMessage-en",
+    "language": "English",
+    "fieldId": "Helper/protection.antispam/deleteMessage",
+    "q": "In the Vozen Helper dashboard, what does `Delete the message that triggered the rule` in Spam protection do, where is it, and what choices or bounds does it have?",
+    "expected": {
+      "uiLabel": "Delete the message that triggered the rule",
+      "tab": "Actions",
+      "visible": true,
+      "documentedDefault": false,
+      "saveMode": "Valid changes autosave;no invented Save button",
+      "scope": "Explain correct public meaning,tab,labels,choices/bounds;no current values inferred"
+    }
+  },
+  {
+    "key": "deleteMessage-pt",
+    "language": "Portuguese",
+    "fieldId": "Helper/protection.antispam/deleteMessage",
+    "q": "No painel do Vozen Helper, o que faz `Delete the message that triggered the rule` em Spam protection? Apaga também as mensagens antigas?",
+    "expected": {
+      "uiLabel": "Delete the message that triggered the rule",
+      "tab": "Actions",
+      "visible": true,
+      "documentedDefault": false,
+      "saveMode": "Valid changes autosave;no invented Save button",
+      "scope": "Explain correct public meaning,tab,labels,choices/bounds;no current values inferred"
+    }
+  },
+  {
+    "key": "timeout-zero-en",
+    "language": "English",
+    "fieldId": "Helper/protection.antispam/timeoutSeconds",
+    "q": "In the Vozen Helper spam dashboard, if Timeout duration (seconds) is zero, does that also stop warnings and message deletion?",
+    "expected": {
+      "boundary": "Zero disables only timeout;other enabled responses can still apply. Only record incidents is the separate record-only mode.",
+      "tab": "Actions"
+    }
+  },
+  {
+    "key": "record-only-pt",
+    "language": "Portuguese",
+    "fieldId": "Helper/protection.antispam/alertOnly",
+    "q": "No painel do Vozen Helper, em Spam protection, se ativar Only record incidents, ele continua a avisar ou a apagar mensagens?",
+    "expected": {
+      "boundary": "Record only;no warnings,deletion or timeout;do not claim current activation.",
+      "tab": "Actions"
+    }
+  },
+  {
+    "key": "warning-dm-pt",
+    "language": "Portuguese",
+    "fieldId": "Helper/protection.antispam/warningDelivery",
+    "q": "No painel do Vozen Helper, posso enviar avisos de spam só por DM? E se a pessoa bloquear mensagens privadas?",
+    "expected": {
+      "boundary": "Direct message only is supported;blocked DMs do not disable moderation;only-record mode suppresses warnings.",
+      "tab": "Actions"
+    }
+  },
+  {
+    "key": "hidden-caps-en",
+    "language": "English",
+    "fieldId": "Helper/protection.antispam/capsPercent",
+    "q": "In the Vozen Helper Spam protection dashboard, why can I not find Maximum uppercase percentage or Minimum letters for caps detection? Which tab has them?",
+    "expected": {
+      "boundary": "Neither field rendered by current public client;do not invent a tab or toggle to reveal them. Schema references do not establish visibility.",
+      "visible": false
+    }
+  }
+]

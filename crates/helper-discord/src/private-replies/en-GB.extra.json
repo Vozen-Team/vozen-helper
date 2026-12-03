@@ -14,5 +14,8 @@
   "r_eb4a6ce8e56d": " with inviter names",
   "r_f22ae96535a7": " (animated only)",
   "r_fe6ebea0bf5e": " · internal note saved",
-  "r_4aeacdd823e2": "Creator Channel: <#{0}>. Join it to create your room."
+  "r_4aeacdd823e2": "Creator Channel: <#{0}>. Join it to create your room.",
+  "r_11fea246bc0a": "Dashboard: https://vozen.org/panel/helper/#/servers",
+  "r_3cc9795097c1": "Could not pause the assistant yet. Please try Claim again.",
+  "r_9547fb59762d": "Ticket claimed. AI replies are paused for this ticket."
 }

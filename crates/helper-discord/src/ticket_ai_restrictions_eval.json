@@ -1,0 +1,98 @@
+[
+  {
+    "key": "voice-policy-pt",
+    "fieldId": "Music/server/voice_rules.allow",
+    "q": "No Vozen Music, quero usar o bot só num canal de voz. Onde faço isso?",
+    "language": "Portuguese"
+  },
+  {
+    "key": "voice-policy-en",
+    "fieldId": "Music/server/voice_rules.allow",
+    "q": "In Vozen Music, how do I allow the bot in only one voice channel?",
+    "language": "English"
+  },
+  {
+    "key": "voice-list-pt",
+    "fieldId": "Music/server/voice_rules.channels",
+    "q": "No painel do Vozen Music, em Voice channels, como escolho os canais que ficam na lista?",
+    "language": "Portuguese"
+  },
+  {
+    "key": "voice-list-en",
+    "fieldId": "Music/server/voice_rules.channels",
+    "q": "In the Vozen Music dashboard, where do I select the voice channels for the list?",
+    "language": "English"
+  },
+  {
+    "key": "text-policy-pt",
+    "fieldId": "Music/server/text_rules.allow",
+    "q": "No Music, quero permitir o bot só num canal de texto. Onde mudo isso?",
+    "language": "Portuguese"
+  },
+  {
+    "key": "text-policy-en",
+    "fieldId": "Music/server/text_rules.allow",
+    "q": "In Vozen Music, how do I allow it in just one text channel?",
+    "language": "English"
+  },
+  {
+    "key": "text-list-pt",
+    "fieldId": "Music/server/text_rules.channels",
+    "q": "No painel do Music, como seleciono os canais de texto na lista de restricoes?",
+    "language": "Portuguese"
+  },
+  {
+    "key": "text-list-en",
+    "fieldId": "Music/server/text_rules.channels",
+    "q": "In the Music dashboard, how do I choose the selected text channels?",
+    "language": "English"
+  },
+  {
+    "key": "djs-pt",
+    "fieldId": "Music/server/djs_only",
+    "q": "Se ativar DJ-only controls no Vozen Music, quem pode controlar a reprodução?",
+    "language": "Portuguese"
+  },
+  {
+    "key": "djs-en",
+    "fieldId": "Music/server/djs_only",
+    "q": "If I enable DJ-only controls in Vozen Music, can server managers still control playback?",
+    "language": "English"
+  },
+  {
+    "key": "lock-pt",
+    "fieldId": "Music/server/player_locked",
+    "q": "No Vozen Music, se ativar Lock the player, a música pára ou só restringe os controlos?",
+    "language": "Portuguese"
+  },
+  {
+    "key": "lock-en",
+    "fieldId": "Music/server/player_locked",
+    "q": "Does Lock the player in Vozen Music stop the song or only restrict the controls?",
+    "language": "English"
+  },
+  {
+    "key": "scam-channel-pt",
+    "fieldId": "Helper/protection.antiscam/ignoredChannels",
+    "q": "No Helper, como faço para ignroar um canal na protecao contra fraude?",
+    "language": "Portuguese"
+  },
+  {
+    "key": "scam-channel-en",
+    "fieldId": "Helper/protection.antiscam/ignoredChannels",
+    "q": "In Vozen Helper anti-scam, how do I stop checking one channel without turning it off everywhere?",
+    "language": "English"
+  },
+  {
+    "key": "scam-role-pt",
+    "fieldId": "Helper/protection.antiscam/ignoredRoles",
+    "q": "Na proteção contra fraude do Helper, se eu ignorar um cargo, isso muda as permissões desse cargo?",
+    "language": "Portuguese"
+  },
+  {
+    "key": "scam-role-en",
+    "fieldId": "Helper/protection.antiscam/ignoredRoles",
+    "q": "In the Helper anti-scam dashboard, can I exempt one role without giving it Manage Server?",
+    "language": "English"
+  }
+]

@@ -1,0 +1,114 @@
+[
+  {
+    "key": "autojoin-pt",
+    "fieldId": "Music/server/radio_mode",
+    "language": "Portuguese",
+    "q": "Quero que o Music entre sozinho quando alguém entra na chamada, sem escrever comandos. O que tenho de configurar?",
+    "expected": "Auto-join in Playback; fixed voice and selected text channel required.",
+    "lunaReply": "Um gestor do servidor precisa da permissão Discord Gerir servidor. Em /settings ou no dashboard, escolha o servidor em Manage Vozen Music > Playback. Defina Fixed voice channel para um canal de voz disponível e Auto-join notification channel, separadamente, para um canal de texto disponível do servidor. Ambos são necessários para Auto-join. Em Radio mode, selecione Auto-join · Start on entry e clique em Save changes.\n\nDepois de configurar o canal de texto de notificação no dashboard, também pode usar /radio-mode mode:auto_join, indicando o canal de voz fixo na opção channel.",
+    "lunaPromptSha256": "c6d50671fe34ed142b7f17c8fc95ecbea28606c245b69218f72d3bf75423cc74"
+  },
+  {
+    "key": "autojoin-en",
+    "fieldId": "Music/server/radio_mode",
+    "language": "English",
+    "q": "How do I make Music start by itself when someone joins our call?",
+    "expected": "Auto-join in Playback; fixed voice and selected text channel required.",
+    "lunaReply": "With Manage Server permission, use /settings or go to Vozen.org > Your account > Manage Vozen Music > choose the server > Playback. Set Fixed voice channel to an available voice channel and Auto-join notification channel to an available server text channel; both are required for Auto-join. Set Radio mode to Auto-join · Start on entry, then Save changes. After configuring the notification text channel in the dashboard, the Discord alternative is /radio-mode mode:auto_join with the fixed voice channel in the channel option.",
+    "lunaPromptSha256": "c683ba364de7bd627c10efa9c3299c86e080f52e67cfed159f6988e3136a3c05"
+  },
+  {
+    "key": "fixed-pt",
+    "fieldId": "Music/server/voice_channel",
+    "language": "Portuguese",
+    "q": "O Music pode ficar limitado a um canal de voz mesmo que eu mude para outro?",
+    "expected": "Fixed voice channel restricts playback; does not follow user to another channel."
+  },
+  {
+    "key": "fixed-en",
+    "fieldId": "Music/server/voice_channel",
+    "language": "English",
+    "q": "How can I lock Music to one voice channel?",
+    "expected": "Fixed voice channel in Playback, not Lock the player."
+  },
+  {
+    "key": "player-off-pt",
+    "fieldId": "Music/server/announcements",
+    "language": "Portuguese",
+    "q": "No Music, quero esconder o painel automatico sem parar a musica. Como faco?",
+    "expected": "Show the player automatically off affects automatic voice-chat panel, not playback."
+  },
+  {
+    "key": "player-off-en",
+    "fieldId": "Music/server/announcements",
+    "language": "English",
+    "q": "If I turn off Show the player automatically in Music, does the music stop?",
+    "expected": "Switch controls automatic player posting; does not stop playback."
+  },
+  {
+    "key": "notice-pt",
+    "fieldId": "Music/server/announcement_channel",
+    "language": "Portuguese",
+    "q": "No Music, onde escolho o canal que recebe os avisos da entrada automatica?",
+    "expected": "Auto-join notification channel in Playback; select available text channel, required for Auto-join. Successful Auto-join sends a startup text notice independently of the shared player, subject to text-channel permissions.",
+    "lunaReply": "Verifique as permissões próprias do canal de texto escolhido para notificações: o Vozen Music e os cargos dele precisam de Ver canal e Enviar mensagens. Administrador não é necessário. Esta verificação é separada do seletor de destino no painel Vozen. Um gestor do servidor pode escolher um canal de texto disponível em Vozen.org > Your account > Manage Vozen Music > escolher o servidor > Playback > Player messages > Auto-join notification channel e selecionar Save changes. O Auto-join também requer Fixed voice channel.\n\nApós um início bem-sucedido do Auto-join, o Music publica uma confirmação da estação no canal de notificação mesmo que Show the player automatically esteja desligado. O player partilhado continua separado, na conversa do canal de voz; com essa opção ligada, a confirmação no canal de texto inclui um link para os controlos. O início da reprodução, por si só, não confirma que a notificação foi enviada.",
+    "lunaPromptSha256": "b913d572c77c086c394e1ac17e884a6f83bfb1407f180446a953310a53f31e9c"
+  },
+  {
+    "key": "notice-en",
+    "fieldId": "Music/server/announcement_channel",
+    "language": "English",
+    "q": "Can I choose a different text channel for Music auto-join notices?",
+    "expected": "Auto-join notification channel in Playback; available server text channels, not a fixed enum. Successful Auto-join sends a startup text notice independently of the shared player, subject to text-channel permissions.",
+    "lunaReply": "Check the selected notification text channel’s own Discord permission overrides for Vozen Music and its roles. Music needs View Channel and Send Messages; Administrator isn’t required. This check is separate from the Vozen dashboard destination selector.\n\nAfter Auto-join starts successfully, Music posts a station confirmation to the Auto-join notification channel even when Show the player automatically is off. The shared player stays in the voice-channel chat; when automatic player is on, the text confirmation links to those controls. Playback starting alone doesn’t prove the notice was delivered.\n\nA server manager can select an available server text channel at Vozen.org > Your account > Manage Vozen Music > choose the server > Playback > Player messages > Auto-join notification channel, then select the channel and Save changes. Auto-join also requires Fixed voice channel.",
+    "lunaPromptSha256": "3ec93267768030d2c077afdc9f723b9d99fe7f6f068cb7b6195f6c084fff8c04"
+  },
+  {
+    "key": "player-typo-pt",
+    "fieldId": "Music/server/announcements",
+    "language": "Portuguese",
+    "q": "No Music, quero esconder o painle automatico sem parar a musica. Como faco?"
+  },
+  {
+    "key": "fixed-typo-en",
+    "fieldId": "Music/server/voice_channel",
+    "language": "English",
+    "q": "In Music, how can I choose a fixed voice chanel?"
+  },
+  {
+    "key": "notice-independent-pt",
+    "fieldId": "Music/server/announcement_channel",
+    "language": "Portuguese",
+    "q": "No Music, como recebo o aviso de autojoin no canal de texto com o player desligado?",
+    "expected": "Successful startup notice reaches selected text channel independently of automatic player; View Channel and Send Messages permissions required.",
+    "lunaReply": "Verifique as permissões próprias do canal de texto escolhido para notificações: o Vozen Music e os cargos dele precisam de Ver canal e Enviar mensagens. Administrador não é necessário. Esta verificação é separada do seletor de destino no painel Vozen. Um gestor do servidor pode escolher um canal de texto disponível em Vozen.org > Your account > Manage Vozen Music > escolher o servidor > Playback > Player messages > Auto-join notification channel e selecionar Save changes. O Auto-join também requer Fixed voice channel.\n\nApós um início bem-sucedido do Auto-join, o Music publica uma confirmação da estação no canal de notificação mesmo que Show the player automatically esteja desligado. O player partilhado continua separado, na conversa do canal de voz; com essa opção ligada, a confirmação no canal de texto inclui um link para os controlos. O início da reprodução, por si só, não confirma que a notificação foi enviada.",
+    "lunaPromptSha256": "b913d572c77c086c394e1ac17e884a6f83bfb1407f180446a953310a53f31e9c"
+  },
+  {
+    "key": "notice-independent-en",
+    "fieldId": "Music/server/announcement_channel",
+    "language": "English",
+    "q": "In Music, can I still get the auto-join notice in my text channel with the player turned off?",
+    "expected": "Successful startup notice reaches selected text channel independently of automatic player; View Channel and Send Messages permissions required.",
+    "lunaReply": "Check the selected notification text channel’s own Discord permission overrides for Vozen Music and its roles. Music needs View Channel and Send Messages; Administrator isn’t required. This check is separate from the Vozen dashboard destination selector.\n\nAfter Auto-join starts successfully, Music posts a station confirmation to the Auto-join notification channel even when Show the player automatically is off. The shared player stays in the voice-channel chat; when automatic player is on, the text confirmation links to those controls. Playback starting alone doesn’t prove the notice was delivered.\n\nA server manager can select an available server text channel at Vozen.org > Your account > Manage Vozen Music > choose the server > Playback > Player messages > Auto-join notification channel, then select the channel and Save changes. Auto-join also requires Fixed voice channel.",
+    "lunaPromptSha256": "3ec93267768030d2c077afdc9f723b9d99fe7f6f068cb7b6195f6c084fff8c04"
+  },
+  {
+    "key": "notice-permissions-pt",
+    "fieldId": "Music/server/announcement_channel",
+    "language": "Portuguese",
+    "q": "No Music, onde verifico as permissoes do canal de texto dos avisos do autojoin?",
+    "expected": "Successful startup notice reaches selected text channel independently of automatic player; View Channel and Send Messages permissions required.",
+    "lunaReply": "Verifique as permissões próprias do canal de texto escolhido para notificações: o Vozen Music e os cargos dele precisam de Ver canal e Enviar mensagens. Administrador não é necessário. Esta verificação é separada do seletor de destino no painel Vozen. Um gestor do servidor pode escolher um canal de texto disponível em Vozen.org > Your account > Manage Vozen Music > escolher o servidor > Playback > Player messages > Auto-join notification channel e selecionar Save changes. O Auto-join também requer Fixed voice channel.\n\nApós um início bem-sucedido do Auto-join, o Music publica uma confirmação da estação no canal de notificação mesmo que Show the player automatically esteja desligado. O player partilhado continua separado, na conversa do canal de voz; com essa opção ligada, a confirmação no canal de texto inclui um link para os controlos. O início da reprodução, por si só, não confirma que a notificação foi enviada.",
+    "lunaPromptSha256": "b913d572c77c086c394e1ac17e884a6f83bfb1407f180446a953310a53f31e9c"
+  },
+  {
+    "key": "notice-permissions-en",
+    "fieldId": "Music/server/announcement_channel",
+    "language": "English",
+    "q": "In Music, how can I check the text channel permissions for auto-join notifications?",
+    "expected": "Successful startup notice reaches selected text channel independently of automatic player; View Channel and Send Messages permissions required.",
+    "lunaReply": "Check the selected notification text channel’s own Discord permission overrides for Vozen Music and its roles. Music needs View Channel and Send Messages; Administrator isn’t required. This check is separate from the Vozen dashboard destination selector.\n\nAfter Auto-join starts successfully, Music posts a station confirmation to the Auto-join notification channel even when Show the player automatically is off. The shared player stays in the voice-channel chat; when automatic player is on, the text confirmation links to those controls. Playback starting alone doesn’t prove the notice was delivered.\n\nA server manager can select an available server text channel at Vozen.org > Your account > Manage Vozen Music > choose the server > Playback > Player messages > Auto-join notification channel, then select the channel and Save changes. Auto-join also requires Fixed voice channel.",
+    "lunaPromptSha256": "3ec93267768030d2c077afdc9f723b9d99fe7f6f068cb7b6195f6c084fff8c04"
+  }
+]

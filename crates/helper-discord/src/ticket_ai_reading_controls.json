@@ -1,0 +1,14 @@
+[
+  {
+    "key": "voice-bots-pt",
+    "language": "Portuguese",
+    "q": "No painel do Vozen TTS, com Read other bots' messages ligado, Read the voice channel's text chat só aceita autores humanos?",
+    "expected": "Not human-only;read-bots separately permitsbotmessages;normalgates,Savechanges;no guaranteedplayback"
+  },
+  {
+    "key": "voice-bots-en",
+    "language": "English",
+    "q": "In the Vozen TTS dashboard, with Read other bots' messages enabled, is Read the voice channel's text chat restricted to human authors?",
+    "expected": "Not human-only;read-bots separately permitsbotmessages;normalgates,Savechanges;no guaranteedplayback"
+  }
+]

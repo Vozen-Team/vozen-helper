@@ -75,6 +75,11 @@ mod starboard_display;
 pub mod suggestion_card;
 mod suggestion_display;
 mod temp_channels;
+pub mod ticket_ai;
+
+const TICKET_AI_INVALID_BOT_LOG: &str =
+    "The configured private ticket assistant is not a bot in the support server";
+const TICKET_AI_ENABLE_FAILED_LOG: &str = "Could not enable the private assistant for a new ticket";
 mod topgg_metrics;
 
 use crate::topgg_metrics::{
@@ -1768,14 +1773,7 @@ impl EventHandler for Handler {
             CreateCommand::new("event-list").description("List native Discord scheduled events"),
             event_management_command("event-edit")
                 .description("Edit a native Discord scheduled event")
-                .add_option(
-                    CreateCommandOption::new(
-                        serenity::all::CommandOptionType::Integer,
-                        "event_id",
-                        "Discord scheduled event ID",
-                    )
-                    .required(true),
-                )
+                .add_option(required_event_id_option())
                 .add_option(
                     CreateCommandOption::new(
                         serenity::all::CommandOptionType::String,
@@ -1804,54 +1802,19 @@ impl EventHandler for Handler {
                 ),
             CreateCommand::new("event-register")
                 .description("Register yourself for a native Discord scheduled event")
-                .add_option(
-                    CreateCommandOption::new(
-                        serenity::all::CommandOptionType::Integer,
-                        "event_id",
-                        "Discord scheduled event ID",
-                    )
-                    .required(true),
-                ),
+                .add_option(required_event_id_option()),
             CreateCommand::new("event-unregister")
                 .description("Remove yourself from a scheduled event")
-                .add_option(
-                    CreateCommandOption::new(
-                        serenity::all::CommandOptionType::Integer,
-                        "event_id",
-                        "Discord scheduled event ID",
-                    )
-                    .required(true),
-                ),
+                .add_option(required_event_id_option()),
             CreateCommand::new("event-checkin")
                 .description("Check yourself in to a registered scheduled event")
-                .add_option(
-                    CreateCommandOption::new(
-                        serenity::all::CommandOptionType::Integer,
-                        "event_id",
-                        "Discord scheduled event ID",
-                    )
-                    .required(true),
-                ),
+                .add_option(required_event_id_option()),
             CreateCommand::new("event-attendees")
                 .description("List registrations for a scheduled event")
-                .add_option(
-                    CreateCommandOption::new(
-                        serenity::all::CommandOptionType::Integer,
-                        "event_id",
-                        "Discord scheduled event ID",
-                    )
-                    .required(true),
-                ),
+                .add_option(required_event_id_option()),
             event_management_command("event-cancel")
                 .description("Cancel a native Discord scheduled event")
-                .add_option(
-                    CreateCommandOption::new(
-                        serenity::all::CommandOptionType::Integer,
-                        "event_id",
-                        "Discord scheduled event ID",
-                    )
-                    .required(true),
-                ),
+                .add_option(required_event_id_option()),
         ];
         match Command::set_global_commands(&ctx.http, commands).await {
             Ok(registered) => info!(count = registered.len(), "global commands registered"),
@@ -3626,6 +3589,9 @@ impl EventHandler for Handler {
 
     async fn message(&self, ctx: Context, message: serenity::all::Message) {
         if message.author.bot {
+            if let Err(error) = ticket_ai::notify_staff(&ctx, &self.store, &message).await {
+                warn!(%error, "Could not notify Vozen Staff about a ticket handoff");
+            }
             if message.author.id.get() == self.bot_id.load(Ordering::Relaxed)
                 && let Some(guild) = message.guild_id
             {
@@ -4257,6 +4223,17 @@ impl EventHandler for Handler {
             }
         }
     }
+}
+
+fn required_event_id_option() -> CreateCommandOption {
+    CreateCommandOption::new(
+        serenity::all::CommandOptionType::String,
+        "event_id",
+        "Discord scheduled event ID",
+    )
+    .min_length(1)
+    .max_length(20)
+    .required(true)
 }
 
 fn helper_gateway_intents() -> GatewayIntents {
@@ -6661,7 +6638,7 @@ impl Handler {
                     .collect::<Vec<_>>();
                 format!("Setup: **{}** · Modules: **{}** · Guild isolation enabled · Privacy export/delete available", private_replies::system_word(if setup { "complete" } else { "pending" }), if configured.is_empty() { private_replies::system_word("none") } else { configured.join(", ") })
             }
-            "dashboard" => "Dashboard: https://helper.vozen.org (the endpoint remains disabled until the approved rollout).".to_string(),
+            "dashboard" => "Dashboard: https://vozen.org/panel/helper/#/servers".to_string(),
             "plan" => {
                 if let Some(client) = &self.entitlements {
                     match client.resolve(&command.user.id.to_string(), command.guild_id.map(|id| id.to_string()).as_deref()).await {
@@ -8517,11 +8494,9 @@ impl Handler {
                 if !feature_enabled(&self.store, &guild_id.to_string(), "community.events", None) {
                     return respond(ctx, command, "Os eventos estão desativados neste servidor. Ativa-os no painel.").await;
                 }
-                let event_id = option_i64(command, "event_id").unwrap_or(0);
-                if event_id <= 0 {
+                let Some(event_id) = scheduled_event_id(&command.data.options) else {
                     return respond(ctx, command, "Indica um ID de evento válido.").await;
-                }
-                let event_id = serenity::all::ScheduledEventId::new(event_id as u64);
+                };
                 let events = guild_id.scheduled_events(&ctx.http, false).await?;
                 let Some(existing) = events.into_iter().find(|event| event.id == event_id) else {
                     return respond(ctx, command, "Não encontrei esse evento neste servidor.").await;
@@ -8633,11 +8608,9 @@ impl Handler {
                 let Some(guild_id) = command.guild_id else {
                     return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
                 };
-                let raw_event_id = option_i64(command, "event_id").unwrap_or(0);
-                if raw_event_id <= 0 {
+                let Some(event_id) = scheduled_event_id(&command.data.options) else {
                     return respond(ctx, command, "Indica um ID de evento válido.").await;
-                }
-                let event_id = serenity::all::ScheduledEventId::new(raw_event_id as u64);
+                };
                 let events = guild_id.scheduled_events(&ctx.http, false).await?;
                 let Some(event) = events.into_iter().find(|event| event.id == event_id) else {
                     return respond(ctx, command, "Não encontrei esse evento neste servidor.").await;
@@ -8688,13 +8661,12 @@ impl Handler {
                 let Some(guild_id) = command.guild_id else {
                     return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
                 };
-                let raw_event_id = option_i64(command, "event_id").unwrap_or(0);
-                if raw_event_id <= 0 {
+                let Some(event_id) = scheduled_event_id(&command.data.options) else {
                     return respond(ctx, command, "Indica um ID de evento válido.").await;
-                }
+                };
                 let (removed, promoted) = self.store.remove_event_registration(
                     &guild_id.to_string(),
-                    &raw_event_id.to_string(),
+                    &event_id.to_string(),
                     &command.user.id.to_string(),
                 )?;
                 if !removed {
@@ -8712,11 +8684,9 @@ impl Handler {
                 let Some(guild_id) = command.guild_id else {
                     return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
                 };
-                let raw_event_id = option_i64(command, "event_id").unwrap_or(0);
-                if raw_event_id <= 0 {
+                let Some(event_id) = scheduled_event_id(&command.data.options) else {
                     return respond(ctx, command, "Indica um ID de evento válido.").await;
-                }
-                let event_id = serenity::all::ScheduledEventId::new(raw_event_id as u64);
+                };
                 let events = guild_id.scheduled_events(&ctx.http, false).await?;
                 let Some(event) = events.into_iter().find(|event| event.id == event_id) else {
                     return respond(ctx, command, "Não encontrei esse evento neste servidor.").await;
@@ -8749,11 +8719,9 @@ impl Handler {
                 let Some(guild_id) = command.guild_id else {
                     return respond(ctx, command, "Este comando só pode ser usado num servidor.").await;
                 };
-                let raw_event_id = option_i64(command, "event_id").unwrap_or(0);
-                if raw_event_id <= 0 {
+                let Some(event_id) = scheduled_event_id(&command.data.options) else {
                     return respond(ctx, command, "Indica um ID de evento válido.").await;
-                }
-                let event_id = serenity::all::ScheduledEventId::new(raw_event_id as u64);
+                };
                 let events = guild_id.scheduled_events(&ctx.http, false).await?;
                 let Some(event) = events.into_iter().find(|event| event.id == event_id) else {
                     return respond(ctx, command, "Não encontrei esse evento neste servidor.").await;
@@ -8770,15 +8738,7 @@ impl Handler {
                         .into_iter()
                         .take(25)
                         .map(|registration| {
-                            format!(
-                                "<@{}> · {}",
-                                registration.user_id,
-                                if registration.status == "checked_in" {
-                                    private_replies::system_word("checked_in")
-                                } else {
-                                    private_replies::system_word("registered")
-                                }
-                            )
+                            event_attendance_line(&registration.user_id, &registration.status)
                         })
                         .collect::<Vec<_>>();
                     format!("**{}** — {} registration(s)\n{}", event.name, lines.len(), lines.join("\n"))
@@ -8791,15 +8751,11 @@ impl Handler {
                 if !feature_enabled(&self.store, &guild_id.to_string(), "community.events", None) {
                     return respond(ctx, command, "Os eventos estão desativados neste servidor. Ativa-os no painel.").await;
                 }
-                let event_id = option_i64(command, "event_id").unwrap_or(0);
-                if event_id <= 0 {
+                let Some(event_id) = scheduled_event_id(&command.data.options) else {
                     return respond(ctx, command, "Indica um ID de evento válido.").await;
-                }
+                };
                 guild_id
-                    .delete_scheduled_event(
-                        &ctx.http,
-                        serenity::all::ScheduledEventId::new(event_id as u64),
-                    )
+                    .delete_scheduled_event(&ctx.http, event_id)
                     .await?;
                 self.store.delete_scheduled_actions_for(
                     &guild_id.to_string(),
@@ -9853,6 +9809,24 @@ impl Handler {
                         kind: PermissionOverwriteType::Role(role_id),
                     });
                 }
+                let mut ai_user = ticket_ai::assistant_user(guild_id)
+                    .filter(|user_id| *user_id != bot_id && *user_id != component.user.id);
+                if let Some(user_id) = ai_user
+                    && !guild_id
+                        .member(&ctx.http, user_id)
+                        .await
+                        .is_ok_and(|member| member.user.bot)
+                {
+                    warn!("{TICKET_AI_INVALID_BOT_LOG}");
+                    ai_user = None;
+                }
+                if let Some(user_id) = ai_user {
+                    overwrites.push(PermissionOverwrite {
+                        allow: visible,
+                        deny: Permissions::empty(),
+                        kind: PermissionOverwriteType::Member(user_id),
+                    });
+                }
                 let category_id = self
                     .store
                     .get_setting(&guild_id.to_string(), "support.ticket.category_id")?
@@ -9890,7 +9864,10 @@ impl Handler {
                     chrono::Utc::now().timestamp_millis() + sla_ms,
                     &serde_json::json!({"channel_id": channel.id.to_string()}).to_string(),
                 )?;
-                let content = ticket_opening_message(component.user.id, staff_role_id);
+                let mut content = ticket_opening_message(component.user.id, staff_role_id);
+                if ai_user.is_some() {
+                    content.push_str(ticket_ai::DISCLOSURE);
+                }
                 let allowed_mentions = ticket_opening_mentions(component.user.id, staff_role_id);
                 channel
                     .id
@@ -9909,6 +9886,14 @@ impl Handler {
                             ])]),
                     )
                     .await?;
+                if ai_user.is_some()
+                    && self
+                        .store
+                        .enable_ticket_ai(&guild_id.to_string(), &channel.id.to_string())
+                        .is_err()
+                {
+                    warn!("{TICKET_AI_ENABLE_FAILED_LOG}");
+                }
                 respond_component(
                     ctx,
                     component,
@@ -9961,18 +9946,50 @@ impl Handler {
                     )
                     .await;
                 }
-                if self.store.claim_ticket(
+                let delivery = if ticket_ai::assistant_user(guild_id).is_some() {
+                    match ticket_ai::lock_delivery(
+                        &self.store,
+                        component.channel_id.get(),
+                        ticket_ai::CLAIM_LOCK_WAIT,
+                    )
+                    .await
+                    {
+                        Ok(lock) => lock,
+                        Err(_) => {
+                            return respond_component(
+                                ctx,
+                                component,
+                                "Could not pause the assistant yet. Please try Claim again.",
+                            )
+                            .await;
+                        }
+                    }
+                } else {
+                    None
+                };
+                let claimed = self.store.claim_ticket(
                     &component.channel_id.to_string(),
                     &component.user.id.to_string(),
-                )? {
-                    component
+                )?;
+                drop(delivery);
+                if claimed {
+                    let response = if ticket_ai::assistant_user(guild_id).is_some() {
+                        "Ticket claimed. AI replies are paused for this ticket."
+                    } else {
+                        "Ticket claimed."
+                    };
+                    let confirmation = respond_component(ctx, component, response).await;
+                    if let Err(error) = component
                         .channel_id
                         .say(
                             &ctx.http,
                             format!("Ticket claimed by <@{}>.", component.user.id),
                         )
-                        .await?;
-                    respond_component(ctx, component, "Ticket claimed.").await
+                        .await
+                    {
+                        warn!(%error, "Ticket claimed, but channel announcement failed");
+                    }
+                    confirmation
                 } else {
                     respond_component(
                         ctx,
@@ -10221,6 +10238,25 @@ fn transcript_message(content: &str) -> CreateMessage {
     CreateMessage::new()
         .content(content)
         .allowed_mentions(CreateAllowedMentions::new())
+}
+
+fn scheduled_event_id(
+    options: &[serenity::all::CommandDataOption],
+) -> Option<serenity::all::ScheduledEventId> {
+    let option = options.iter().find(|option| option.name == "event_id")?;
+    let id = match &option.value {
+        CommandDataOptionValue::String(value) => {
+            let value = value.trim();
+            if !value.bytes().all(|byte| byte.is_ascii_digit()) {
+                return None;
+            }
+            value.parse::<u64>().ok()?
+        }
+        // Aceita o formato anterior enquanto o Discord atualiza os comandos globais.
+        CommandDataOptionValue::Integer(value) => u64::try_from(*value).ok()?,
+        _ => return None,
+    };
+    (id != 0).then(|| serenity::all::ScheduledEventId::new(id))
 }
 
 fn event_management_command(name: &str) -> CreateCommand {
@@ -13153,6 +13189,10 @@ fn permission_passport_message() -> String {
     "**Permission Passport**\nBase: `View Channels`, `Send Messages`, `Embed Links`, `Read Message History`, `Use Application Commands`.\nOptional security: `Manage Messages`, `Moderate Members`, `Kick Members`, `Ban Members`, `Manage Roles`.\nOptional support/events: `Manage Channels`, `Manage Threads`, `Create Private Threads`.\nGateway: `MESSAGE_CONTENT` and `GUILD_MEMBERS` must be enabled for the app at gateway startup; their data is processed only by configured modules that need it.\nEvery extra permission has a module and an explicit consequence; use the dashboard to compare granted permissions with the required ones.".to_string()
 }
 
+fn event_attendance_line(user_id: &str, status: &str) -> String {
+    format!("<@{user_id}> · {}", private_replies::system_word(status))
+}
+
 fn event_time_option(name: &str, required: bool) -> CreateCommandOption {
     let description = if name == "start" {
         "Starts in: e.g. 30m, 2h, 1d (or a full date with time zone)"
@@ -13898,6 +13938,75 @@ mod tests {
         assert_eq!(admin["parse"], serde_json::json!(["everyone"]));
         assert_eq!(admin["roles"], serde_json::json!(["42"]));
         assert_eq!(admin["users"], serde_json::json!(["9", "7"]));
+    }
+
+    #[test]
+    fn scheduled_event_ids_are_registered_as_required_text() {
+        let option = serde_json::to_value(super::required_event_id_option()).unwrap();
+        assert_eq!(option["name"], "event_id");
+        assert_eq!(option["type"], 3);
+        assert_eq!(option["required"], true);
+    }
+
+    #[test]
+    fn scheduled_event_ids_keep_all_digits_and_accept_legacy_integers() {
+        let parse = |kind, value: serde_json::Value| {
+            let option = serde_json::from_value(serde_json::json!({
+                "name": "event_id",
+                "type": kind,
+                "value": value,
+            }))
+            .unwrap();
+            super::scheduled_event_id(&[option]).map(|id| id.get())
+        };
+        assert_eq!(
+            parse(3, serde_json::json!("1571310000123456789")),
+            Some(1_571_310_000_123_456_789)
+        );
+        assert_eq!(parse(4, serde_json::json!(42)), Some(42));
+        assert_eq!(parse(4, serde_json::json!(-42)), None);
+        for value in ["", "0", "+42", "1e5", "18446744073709551616"] {
+            assert_eq!(parse(3, serde_json::json!(value)), None, "{value}");
+        }
+        assert_eq!(parse(5, serde_json::json!(true)), None);
+    }
+
+    #[tokio::test]
+    async fn event_attendance_shows_waitlist_promotion_and_checkin() {
+        let store = helper_store::Store::open(":memory:").unwrap();
+        let first = "100000000000000001";
+        let second = "100000000000000002";
+        for user in [first, second] {
+            store
+                .register_event_with_capacity("g", "e", user, Some(1))
+                .unwrap();
+        }
+        let reply = |locale: &str| {
+            let locale = Some(locale.to_owned());
+            let rows = store.event_registrations("g", "e", 25).unwrap();
+            super::private_replies::with_locale(locale, async move {
+                rows.iter()
+                    .map(|row| super::event_attendance_line(&row.user_id, &row.status))
+                    .collect::<Vec<_>>()
+            })
+        };
+
+        let lines = reply("en-US").await;
+        assert!(lines.contains(&format!("<@{first}> · registered")));
+        assert!(lines.contains(&format!("<@{second}> · waitlisted")));
+        assert!(
+            reply("pt-BR")
+                .await
+                .contains(&format!("<@{second}> · em lista de espera"))
+        );
+        assert!(!store.check_in_event("g", "e", second).unwrap());
+        assert_eq!(
+            store.remove_event_registration("g", "e", first).unwrap(),
+            (true, Some(second.into()))
+        );
+        assert_eq!(reply("en-US").await, [format!("<@{second}> · registered")]);
+        assert!(store.check_in_event("g", "e", second).unwrap());
+        assert_eq!(reply("en-US").await, [format!("<@{second}> · checked in")]);
     }
 
     #[test]

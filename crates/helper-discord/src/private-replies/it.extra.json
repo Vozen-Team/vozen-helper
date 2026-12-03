@@ -14,5 +14,8 @@
   "r_eb4a6ce8e56d": " con i nomi di chi invita",
   "r_f22ae96535a7": " (solo animate)",
   "r_fe6ebea0bf5e": " · nota interna salvata",
-  "r_4aeacdd823e2": "Creator Channel: <#{0}>. Entra per creare la tua stanza."
+  "r_4aeacdd823e2": "Creator Channel: <#{0}>. Entra per creare la tua stanza.",
+  "r_11fea246bc0a": "Pannello di controllo: https://vozen.org/panel/helper/#/servers",
+  "r_3cc9795097c1": "Non è stato ancora possibile mettere in pausa l’assistente. Premi di nuovo Claim.",
+  "r_9547fb59762d": "Ticket preso in carico. Le risposte dell’IA sono in pausa per questo ticket."
 }

@@ -20,6 +20,7 @@ struct Cli {
 #[derive(Debug, Subcommand)]
 enum Command {
     Serve,
+    TicketAi,
     Migrate,
     Doctor,
     Benchmark {
@@ -37,10 +38,14 @@ async fn main() -> Result<()> {
         .json()
         .init();
     let cli = Cli::parse();
+    if matches!(cli.command, Command::TicketAi) {
+        return helper_discord::ticket_ai::run().await;
+    }
     let config = Config::from_env()?;
     config.validate()?;
     let store = Store::open(&config.database_url)?;
     match cli.command {
+        Command::TicketAi => unreachable!(),
         Command::Migrate => {
             store.migrate()?;
             println!("migrations applied");

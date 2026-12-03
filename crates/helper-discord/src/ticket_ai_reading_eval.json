@@ -1,0 +1,130 @@
+[
+  {
+    "key": "auto-read-pt",
+    "fieldId": "TTS/server/autoread",
+    "language": "Portuguese",
+    "q": "No dashboard do Vozen TTS, quero que leia mensagens normais no canal de texto configurado, sem mencionar o bot. Que opção faz isso?",
+    "expected": "Auto-read the set channel;Reading&Voice;checkbox and Savechanges;onlyconfiguredchannel,subjecttopolicies",
+    "displayLabel": "Auto-read the set channel"
+  },
+  {
+    "key": "auto-read-en",
+    "fieldId": "TTS/server/autoread",
+    "language": "English",
+    "q": "In the Vozen TTS dashboard, how do I make it read ordinary messages in the configured text channel without mentioning the bot?",
+    "expected": "Auto-read the set channel;Reading&Voice;checkbox and Savechanges;onlyconfiguredchannel,subjecttopolicies",
+    "displayLabel": "Auto-read the set channel"
+  },
+  {
+    "key": "voice-chat-pt",
+    "fieldId": "TTS/server/textInVoice",
+    "language": "Portuguese",
+    "q": "No painel do Vozen TTS, como faço para ler o chat que está dentro do canal de voz?",
+    "expected": "Read the voice channel's text chat;Reading&Voice;botinvoiceandsamecall;Savechanges",
+    "displayLabel": "Read the voice channel's text chat"
+  },
+  {
+    "key": "voice-chat-en",
+    "fieldId": "TTS/server/textInVoice",
+    "language": "English",
+    "q": "In the Vozen TTS dashboard, how do I enable reading of the text chat built into the voice channel?",
+    "expected": "Read the voice channel's text chat;Reading&Voice;botinvoiceandsamecall;Savechanges",
+    "displayLabel": "Read the voice channel's text chat"
+  },
+  {
+    "key": "join-on-message-pt",
+    "fieldId": "TTS/server/autojoin",
+    "language": "Portuguese",
+    "q": "No dashboard do Vozen TTS, quero que ele entre sozinho na minha chamada quando escrevo no canal de texto configurado. Onde ativo isso?",
+    "expected": "Join voice automatically;configuredtextchannel;userinvoice,botnotalreadyinvoice,usualpermissions;Savechanges",
+    "displayLabel": "Join voice automatically"
+  },
+  {
+    "key": "join-on-message-en",
+    "fieldId": "TTS/server/autojoin",
+    "language": "English",
+    "q": "In the Vozen TTS dashboard, how do I make it join my call when I type in the configured text channel?",
+    "expected": "Join voice automatically;configuredtextchannel;userinvoice,botnotalreadyinvoice,usualpermissions;Savechanges",
+    "displayLabel": "Join voice automatically"
+  },
+  {
+    "key": "choose-reading-channel-pt",
+    "fieldId": "TTS/server/ttsChannelId",
+    "language": "Portuguese",
+    "q": "No painel do Vozen TTS, onde escolho o canal de texto que será lido automaticamente e como guardo?",
+    "expected": "Channel to read automatically;Reading&Voice;availabletextchannel;Savechanges",
+    "displayLabel": "Channel to read automatically"
+  },
+  {
+    "key": "choose-reading-channel-en",
+    "fieldId": "TTS/server/ttsChannelId",
+    "language": "English",
+    "q": "In the Vozen TTS dashboard, where do I choose the text channel that gets read automatically, and how do I save it?",
+    "expected": "Channel to read automatically;Reading&Voice;availabletextchannel;Savechanges",
+    "displayLabel": "Channel to read automatically"
+  },
+  {
+    "key": "join-with-auto-read-off-pt",
+    "fieldId": "TTS/server/autojoin",
+    "language": "Portuguese",
+    "q": "No dashboard do Vozen TTS, Join voice automatically está ligado mas Auto-read the set channel está desligado. Escrever no canal configurado ainda pode chamar o bot?",
+    "expected": "Yesautojoinitselfpassivetriggerwithoutprofileoverride;authorinvoice,botnotinvoice;donotclaimactualcurrentconfig",
+    "displayLabel": "Join voice automatically"
+  },
+  {
+    "key": "join-with-auto-read-off-en",
+    "fieldId": "TTS/server/autojoin",
+    "language": "English",
+    "q": "In the Vozen TTS dashboard, can Join voice automatically still react to typing in the configured text channel when Auto-read the set channel is off?",
+    "expected": "Yesautojoinitselfpassivetriggerwithoutprofileoverride;authorinvoice,botnotinvoice;donotclaimactualcurrentconfig",
+    "displayLabel": "Join voice automatically"
+  },
+  {
+    "key": "auto-read-off-other-triggers-pt",
+    "fieldId": "TTS/server/autoread",
+    "language": "Portuguese",
+    "q": "No painel do Vozen TTS, desligar Auto-read the set channel também impede uma menção ao bot ou a leitura do chat da chamada?",
+    "expected": "No;mention/reply and textinvoice are distinct triggers;autojoinandprofile independent;no globalmutesuggestion",
+    "displayLabel": "Auto-read the set channel"
+  },
+  {
+    "key": "auto-read-off-other-triggers-en",
+    "fieldId": "TTS/server/autoread",
+    "language": "English",
+    "q": "In the Vozen TTS dashboard, does turning off Auto-read the set channel also stop a bot mention or reading the voice channel text chat?",
+    "expected": "No;mention/reply and textinvoice are distinct triggers;autojoinandprofile independent;no globalmutesuggestion",
+    "displayLabel": "Auto-read the set channel"
+  },
+  {
+    "key": "channel-checkbox-pt",
+    "fieldId": "TTS/server/ttsChannelId",
+    "language": "Portuguese",
+    "q": "No painel do Vozen TTS, ao mudar Channel to read automatically, a opção Auto-read the set channel também muda? Preciso de Save changes?",
+    "expected": "ChoosingnonemptychannelchecksautoRead,clearingunchecks;draftuntilSavechanges",
+    "displayLabel": "Channel to read automatically"
+  },
+  {
+    "key": "channel-checkbox-en",
+    "fieldId": "TTS/server/ttsChannelId",
+    "language": "English",
+    "q": "In the Vozen TTS dashboard, does changing Channel to read automatically also change Auto-read the set channel? Do I need Save changes?",
+    "expected": "ChoosingnonemptychannelchecksautoRead,clearingunchecks;draftuntilSavechanges",
+    "displayLabel": "Channel to read automatically"
+  },
+  {
+    "key": "voice-chat-other-call-pt",
+    "fieldId": "TTS/server/textInVoice",
+    "language": "Portuguese",
+    "q": "No dashboard do Vozen TTS, a leitura do chat do canal de voz lê mensagens de alguém que está noutra chamada?",
+    "expected": "No;humanmustbeinsamevoicecallasbot;notaudio transcription;no needprivateIDs",
+    "displayLabel": "Read the voice channel's text chat"
+  },
+  {
+    "key": "voice-chat-other-call-en",
+    "fieldId": "TTS/server/textInVoice",
+    "language": "English",
+    "q": "In the Vozen TTS dashboard, will reading the voice channel text chat read messages from someone in another call?",
+    "expected": "No;humanmustbeinsamevoicecallasbot;notaudio transcription;no needprivateIDs",
+    "displayLabel": "Read the voice channel's text chat"
+  }
+]

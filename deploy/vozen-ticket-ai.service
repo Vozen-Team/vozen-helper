@@ -1,0 +1,22 @@
+[Unit]
+Description=Vozen Support Assistant
+After=network-online.target vozen-helper.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=vozen
+Group=vozen
+EnvironmentFile=/home/vozen/vozen-helper-rust/shared/ticket-ai.env
+EnvironmentFile=/etc/vozen/ticket-ai.conf
+ExecStart=/home/vozen/vozen-helper-rust/current/bin/vozen-helper ticket-ai
+Restart=always
+RestartSec=15
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/vozen/vozen-helper /var/lib/vozen-ticket-codex
+
+[Install]
+WantedBy=multi-user.target

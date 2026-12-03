@@ -1,0 +1,74 @@
+[
+  {
+    "key": "priority-bypass-en",
+    "q": "In the Vozen TTS dashboard, does Priority queue role bypass the per-user rate limit or the message character limit?",
+    "fieldId": "TTS/server/priorityRoleId",
+    "language": "English"
+  },
+  {
+    "key": "priority-interrupt-pt",
+    "q": "No dashboard do Vozen TTS, o Priority queue role interrompe o audio que ja esta a tocar e deixa os outros para sempre na fila?",
+    "fieldId": "TTS/server/priorityRoleId",
+    "language": "Portuguese"
+  },
+  {
+    "key": "blocked-both-en",
+    "q": "In Vozen TTS, a member has a blocked role and a different priority role, plus Premium. Can they still use /tts?",
+    "fieldId": "TTS/server/blockedRoleId",
+    "language": "English"
+  },
+  {
+    "key": "blocked-delete-pt",
+    "q": "No painel do Vozen TTS, Blocked TTS role apaga as mensagens que a pessoa escreve ou so impede o audio?",
+    "fieldId": "TTS/server/blockedRoleId",
+    "language": "Portuguese"
+  },
+  {
+    "key": "role-conflict-en",
+    "q": "In the Vozen TTS dashboard, can I choose the same role for Priority queue role and Blocked TTS role? How do I clear either setting?",
+    "fieldId": "TTS/server/blockedRoleId",
+    "language": "English"
+  },
+  {
+    "key": "rate-refill-pt",
+    "q": "No Vozen TTS, o limite de mensagens por minuto e para cada pessoa ou para o servidor todo? Quando acabam tem de esperar pelo inicio do proximo minuto?",
+    "fieldId": "TTS/server/ratePerMin",
+    "language": "Portuguese"
+  },
+  {
+    "key": "priority-bypass-pt",
+    "q": "No Vozen TTS, o cargo prioritario permite ignorar o limite de caracteres ou de mensagens por minuto?",
+    "fieldId": "TTS/server/priorityRoleId",
+    "language": "Portuguese"
+  },
+  {
+    "key": "priority-fairness-en",
+    "q": "In the Vozen TTS dashbord, does Priority queue role interrupt current audio or leave everyone else waiting forever?",
+    "fieldId": "TTS/server/priorityRoleId",
+    "language": "English"
+  },
+  {
+    "key": "blocked-both-pt",
+    "q": "No Vozen TTS, um membro tem um cargo bloqueado, outro prioritario e Premium. Pode usar /tts?",
+    "fieldId": "TTS/server/blockedRoleId",
+    "language": "Portuguese"
+  },
+  {
+    "key": "blocked-delete-en",
+    "q": "In the Vozen TTS dashboard, does Blocked TTS role delete the original Discord messages or only block speech?",
+    "fieldId": "TTS/server/blockedRoleId",
+    "language": "English"
+  },
+  {
+    "key": "roles-conflict-pt",
+    "q": "No dashbord do Vozen TTS posso escolher o mesmo cargo prioritario e cargo bloqueado? Como retiro a selecao?",
+    "fieldId": "TTS/server/blockedRoleId",
+    "language": "Portuguese"
+  },
+  {
+    "key": "rate-refill-en",
+    "q": "In Vozen TTS, is the messages per minute limit for each person or the entire server? Must they wait until the next minute starts?",
+    "fieldId": "TTS/server/ratePerMin",
+    "language": "English"
+  }
+]

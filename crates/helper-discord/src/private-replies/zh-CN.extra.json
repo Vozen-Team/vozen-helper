@@ -14,5 +14,8 @@
   "r_eb4a6ce8e56d": " 含邀请者姓名",
   "r_f22ae96535a7": "（仅动态表情）",
   "r_fe6ebea0bf5e": " · 内部备注已保存",
-  "r_4aeacdd823e2": "Creator Channel：<#{0}>。加入以创建你的房间。"
+  "r_4aeacdd823e2": "Creator Channel：<#{0}>。加入以创建你的房间。",
+  "r_11fea246bc0a": "控制面板：https://vozen.org/panel/helper/#/servers",
+  "r_3cc9795097c1": "暂时无法暂停助手。请再次点击 Claim。",
+  "r_9547fb59762d": "工单已接手。 此工单的 AI 回复已暂停。"
 }
