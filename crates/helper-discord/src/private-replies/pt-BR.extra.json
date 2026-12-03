@@ -22,5 +22,6 @@
   "r_1b29f6412df3": "Cargos anteriores à quarentena parcialmente restaurados para <@{0}>: {1} cargo(s) restaurado(s), {2} ainda pendente(s). Os cargos pendentes estão salvos; verifique as permissões e tente /unquarantine novamente.{3}",
   "r_11fea246bc0a": "Painel: https://vozen.org/panel/helper/#/servers",
   "r_3cc9795097c1": "Ainda não foi possível pausar o assistente. Clique em Claim novamente.",
-  "r_9547fb59762d": "Ticket assumido. As respostas da IA foram pausadas neste ticket."
+  "r_9547fb59762d": "Ticket assumido. As respostas da IA foram pausadas neste ticket.",
+  "r_568c2018ea2d": "Ticket assumido, mas o aviso no canal falhou"
 }

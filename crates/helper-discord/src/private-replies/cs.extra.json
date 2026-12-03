@@ -22,5 +22,6 @@
   "r_1b29f6412df3": "Částečné obnovení po karanténě pro <@{0}>: obnoveno {1} rolí, zbývá {2}. Zbývající role jsou uložené; zkontrolujte oprávnění a zkuste znovu /unquarantine.{3}",
   "r_11fea246bc0a": "Ovládací panel: https://vozen.org/panel/helper/#/servers",
   "r_3cc9795097c1": "Asistenta se zatím nepodařilo pozastavit. Zkuste znovu kliknout na Claim.",
-  "r_9547fb59762d": "Požadavek byl převzat. Odpovědi AI jsou pro tento tiket pozastaveny."
+  "r_9547fb59762d": "Požadavek byl převzat. Odpovědi AI jsou pro tento tiket pozastaveny.",
+  "r_568c2018ea2d": "Požadavek byl převzat, ale oznámení v kanálu se nepodařilo odeslat"
 }

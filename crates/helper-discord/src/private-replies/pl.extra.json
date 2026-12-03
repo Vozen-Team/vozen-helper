@@ -22,5 +22,6 @@
   "r_1b29f6412df3": "Częściowo przywrócono role po kwarantannie dla <@{0}>: przywrócono {1}, pozostało {2}. Pozostałe role są zapisane; sprawdź uprawnienia i ponów /unquarantine.{3}",
   "r_11fea246bc0a": "Panel: https://vozen.org/panel/helper/#/servers",
   "r_3cc9795097c1": "Nie udało się jeszcze wstrzymać asystenta. Kliknij ponownie Claim.",
-  "r_9547fb59762d": "Przyjęto zgłoszenie. Odpowiedzi AI zostały wstrzymane w tym zgłoszeniu."
+  "r_9547fb59762d": "Przyjęto zgłoszenie. Odpowiedzi AI zostały wstrzymane w tym zgłoszeniu.",
+  "r_568c2018ea2d": "Przyjęto zgłoszenie, ale nie udało się opublikować ogłoszenia na kanale"
 }
