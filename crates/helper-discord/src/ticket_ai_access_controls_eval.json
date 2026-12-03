@@ -1,0 +1,458 @@
+[
+  {
+    "key": "music-locked-ratings/Portuguese",
+    "product": "Music",
+    "language": "Portuguese",
+    "question": "No Vozen Music, se bloquear o player, as pessoas deixam de conseguir gostar de uma faixa ou ver o que esta a tocar?",
+    "required": [
+      "Lock the player",
+      "/like",
+      "/dislike",
+      "/nowplaying",
+      "same voice"
+    ],
+    "expectedContext": "field:Music/server/player_locked",
+    "neutralOpening": true,
+    "lunaReply": "Com o Lock the player ativo, durante uma sessão, os ouvintes podem usar /like, /dislike e /nowplaying se estiverem no mesmo canal de voz que o Music e cumprirem as restrições do canal. O bloqueio restringe os controlos de reprodução, mas não torna estes comandos exclusivos para DJs nem para a música.",
+    "lunaPromptSha256": "e5b3fd8b45c476fa50455b972328c1514f5fbf3d02ba27059c3b5a3a27ebbfd2"
+  },
+  {
+    "key": "music-locked-ratings/English",
+    "product": "Music",
+    "language": "English",
+    "question": "In Vozen Music, if I lock the player, can ordinary listeners still like a song or see what is playing?",
+    "required": [
+      "Lock the player",
+      "/like",
+      "/dislike",
+      "/nowplaying",
+      "same voice"
+    ],
+    "expectedContext": "field:Music/server/player_locked",
+    "neutralOpening": true,
+    "lunaReply": "With Lock the player on, listeners in an active session can still use /like, /dislike, and /nowplaying if they’re in Music’s voice channel and meet any channel restrictions. These commands aren’t DJ-only. The lock restricts playback controls but doesn’t stop or pause the song. Access requires the same voice call; it isn’t remote access.",
+    "lunaPromptSha256": "09a9a791d6a8c22a603460dde51a49cfc1ce248c22afce262fa1332fe48ccff8"
+  },
+  {
+    "key": "music-dj-assignment/Portuguese",
+    "product": "Music",
+    "language": "Portuguese",
+    "question": "No Vozen Music, ligar os controlos so para DJs da logo o cargo de DJ a alguem ou tenho de o atribuir no Discord?",
+    "required": [
+      "DJ-only controls",
+      "DJ roles",
+      "does not grant or assign Discord roles"
+    ],
+    "expectedContext": "field:Music/server/djs_only",
+    "neutralOpening": true,
+    "lunaReply": "Ative os controlos exclusivos para DJ selecionando os cargos de DJ no painel Music. Depois, atribua os cargos pretendidos separadamente no Discord. Esta definição apenas verifica os cargos que cada membro já tem; não concede nem atribui cargos a ninguém.",
+    "lunaPromptSha256": "e425b5a584ed7aceaecb5230cd04e87c083fb1792a2fed9d4b94ded49c09023d"
+  },
+  {
+    "key": "music-dj-assignment/English",
+    "product": "Music",
+    "language": "English",
+    "question": "If I turn on DJ-onyl controls in Vozen Music, does that automatically give anyone a DJ role?",
+    "required": [
+      "DJ-only controls",
+      "DJ roles",
+      "does not grant or assign Discord roles"
+    ],
+    "expectedContext": "field:Music/server/djs_only",
+    "neutralOpening": true,
+    "lunaReply": "DJ-only controls do not grant or assign Discord roles. A manager selects DJ roles in the Music dashboard, then assigns the intended roles separately in Discord. The setting only checks which roles a member already holds.",
+    "lunaPromptSha256": "3a45844b100d71653e84e271003cae1f819ef4c96b4c6ff66bc491b1c36757a5"
+  },
+  {
+    "key": "music-dj-moderator-overlap/Portuguese",
+    "product": "Music",
+    "language": "Portuguese",
+    "question": "No Vozen Music, tenho um cargo de moderador para saltar musicas mas os controlos sao so para DJs. Qual das duas regras tenho de cumprir?",
+    "required": [
+      "DJ roles",
+      "Moderator roles",
+      "both applicable",
+      "majority threshold"
+    ],
+    "lunaReply": "Os cargos de DJ qualificam membros para os controlos de reprodução quando os controlos exclusivos para DJs ou Lock the player estão ativos. Quando Who can skip? está definido como Moderators only, os cargos de moderador determinam quem pode saltar faixas; uma lista vazia usa as permissões de moderação do Discord. Quem não for gestor do servidor tem de cumprir ambas as restrições aplicáveis. O mesmo cargo pode estar nas duas listas. Os gestores do servidor cumprem os requisitos de cargos, mas todos precisam de estar na mesma chamada de voz Music e de atingir o limiar de maioria configurado. Ser DJ ou gestor não permite contornar Majority vote. Encontra estas definições em Access & Channels.",
+    "lunaPromptSha256": "2d03729c0bbd008dcb6e50dfe03a36fa926675c2328b9d5fba6ce5343f258d4b"
+  },
+  {
+    "key": "music-dj-moderator-overlap/English",
+    "product": "Music",
+    "language": "English",
+    "question": "In Vozen Music, I have a moderator role for skipping but playback controls are DJ-only. Do I need both roles, and can I bypass the vote?",
+    "required": [
+      "DJ roles",
+      "Moderator roles",
+      "both applicable",
+      "majority threshold"
+    ],
+    "lunaReply": "Server managers qualify automatically. Other members need a configured DJ role for playback controls when DJ-only controls or Lock the player is on, and a configured Moderator role to skip when Who can skip? is set to Moderators only. One role can satisfy both if it’s in both lists. Everyone must be in the same Music voice call and meet the configured majority threshold; DJs and managers don’t bypass Majority vote. Configure these settings in Access & Channels.",
+    "lunaPromptSha256": "17ba9db14a9f0ccc4555895f065d303a2730900f06320a9871109fdd371469e6"
+  },
+  {
+    "key": "music-manager-voice/Portuguese",
+    "product": "Music",
+    "language": "Portuguese",
+    "question": "No Vozen Music, sou administrador e os controlos sao so para DJs. Posso pausar sem entrar na chamada?",
+    "required": [
+      "server managers",
+      "same-call"
+    ],
+    "expectedContext": "field:Music/server/djs_only",
+    "neutralOpening": true,
+    "lunaReply": "Os gestores do servidor também têm de estar no mesmo canal de voz que o Music para pausar ou controlar a música quando os controlos exclusivos para DJs estão ativos. O cargo de gestor não permite pausar nem parar à distância.",
+    "lunaPromptSha256": "06bc6b3e742db886f9715acfdf4fc15233e27d4fada3cc6e4fe8409464c2151e"
+  },
+  {
+    "key": "music-manager-voice/English",
+    "product": "Music",
+    "language": "English",
+    "question": "In Vozen Music, I am a server manager and DJ-only controls is on. Can I pause without joining the voice call?",
+    "required": [
+      "server managers",
+      "same-call"
+    ],
+    "expectedContext": "field:Music/server/djs_only",
+    "neutralOpening": true,
+    "lunaReply": "Server managers can use DJ-only controls, but they must join Music’s voice channel to pause or otherwise control it. Manager status does not allow remote pause or stop.",
+    "lunaPromptSha256": "c4e0b3ff2bc4e33c237ddaa410a803fe8822d6092f7c4936a7ecf3442488eb62"
+  },
+  {
+    "key": "tts-priority-block/Portuguese",
+    "product": "TTS",
+    "language": "Portuguese",
+    "question": "No Vozen TTS, tenho Premium e um cargo com prioridade mas tambem um cargo bloqueado. Qual das regras ganha para poder falar?",
+    "required": [
+      "Blocked TTS role",
+      "Premium",
+      "blocking wins"
+    ],
+    "lunaPromptSha256": "c0cffa1f1c97f7a1cd8b13f1dfa6c5e243347a8cac20d23b30d94021f88812d5",
+    "lunaReply": "O cargo em Blocked TTS role impede a entrada na fila de áudio, incluindo com /tts. O bloqueio prevalece mesmo que a pessoa tenha outro cargo prioritário ou Premium. As mensagens originais no Discord não são apagadas. Para configurar ou limpar uma destas opções, abra Your account > Manage Vozen TTS > escolha o servidor > Settings > Access & Limits; escolha cargos diferentes ou limpe a seleção relevante e, em seguida, selecione Save changes. A mesma função não pode ser selecionada em Priority queue role e Blocked TTS role. Limpar uma seleção remove essa atribuição da política TTS, sem remover o cargo do Discord nem a participação de ninguém no servidor."
+  },
+  {
+    "key": "tts-priority-block/English",
+    "product": "TTS",
+    "language": "English",
+    "question": "In Vozen TTS, I have Premium and a priority role but also a blocked role. Which rule wins when I try to speak?",
+    "required": [
+      "Blocked TTS role",
+      "Premium",
+      "blocking wins"
+    ],
+    "lunaPromptSha256": "cc9534efd1693e816c6ef8b303bb8fd835edcc2ecdb895c17968e2ea524d5e72",
+    "lunaReply": "A Blocked TTS role prevents members from joining the audio queue, including with /tts. This applies even if they have a different priority role or Premium; blocking takes precedence. It does not delete their original Discord messages. To configure or clear either setting, open Your account > Manage Vozen TTS > choose the server > Settings > Access & Limits, select different roles or clear the relevant selection, then select Save changes. The same role cannot be selected for Priority queue role and Blocked TTS role. Clearing a selection removes that TTS policy assignment, not the Discord role or anyone’s membership."
+  },
+  {
+    "key": "tts-priority-limits/Portuguese",
+    "product": "TTS",
+    "language": "Portuguese",
+    "question": "No Vozen TTS, ter prioridade na fila deixa-me ultrapassar o limite de mensagens por minuto e de caracteres?",
+    "required": [
+      "per-user rate limit",
+      "character limit",
+      "three accessibility"
+    ],
+    "lunaPromptSha256": "a1ca3fd313fa63fc0e6dc09ae42497a9da4fda79896717c88887ecb86ccc8251",
+    "lunaReply": "A Priority queue role encaminha os membros para a fila de acessibilidade. Não interrompe áudio já em síntese ou reprodução, nem contorna os limites de pedidos por utilizador ou de caracteres. Os requisitos da mesma chamada e o Blocked TTS role continuam a aplicar-se; a prioridade não é uma subscrição nem uma autorização para ignorar restrições. Cada fila segue FIFO. Se houver pedidos standard à espera, são servidos no máximo três pedidos de acessibilidade antes de um pedido standard.\n\nPara alterar ou limpar esta atribuição, é necessária a permissão Manage Server; Manage Roles não é suficiente. Em alternativa ao painel, use /config priority-role com a opção opcional role para escolher um cargo, ou sem opção para limpar a atribuição. Isto altera a política de TTS, não a pertença a cargos no Discord."
+  },
+  {
+    "key": "tts-priority-limits/English",
+    "product": "TTS",
+    "language": "English",
+    "question": "In Vozen TTS, does queue priority let me bypass the per-user message rate and character limits?",
+    "required": [
+      "per-user rate limit",
+      "character limit",
+      "three accessibility"
+    ],
+    "lunaPromptSha256": "3275d9097aa68a462400972e8e35099ffa010b1548ea676be22bea698d157fc2",
+    "lunaReply": "The Priority queue role sends members to the accessibility queue lane. It does not interrupt audio already being synthesized or played, bypass per-user rate or character limits, or override same-call requirements or the Blocked TTS role. Priority is not a subscription or permission to ignore restrictions. Each lane is FIFO; when standard requests are waiting, at most three accessibility items are served before one standard item.\n\nTo change or clear the assignment, go to Your account > Manage Vozen TTS > choose the server > Settings > Access & Limits. Choose the role, or clear its selection to remove the assignment, then Save changes. This requires Manage Server; Manage Roles alone is not enough. It changes TTS policy, not Discord role membership.\n\nAlternatively, use /config priority-role with the optional role option to choose a role, or with no option to clear the assignment."
+  },
+  {
+    "key": "tts-clear-allowed-role/Portuguese",
+    "product": "TTS",
+    "language": "Portuguese",
+    "question": "Se usar /config role sem escolher cargo no Vozen TTS, apaga o cargo do Discord ou so tira a restricao de leitura?",
+    "required": [
+      "/config role",
+      "removes the restriction",
+      "does not delete"
+    ],
+    "neutralOpening": true,
+    "lunaReply": "Usa /config role sem a opção role para remover a restrição à leitura de mensagens por TTS. Isto não elimina o cargo do Discord nem altera os cargos de qualquer membro. É necessária a permissão Manage Server. /config show apresenta a configuração atual.",
+    "lunaPromptSha256": "a254d72805051d42d1d2e7b3ff14956903474bf8cfde579f3689cd634d500330"
+  },
+  {
+    "key": "tts-clear-allowed-role/English",
+    "product": "TTS",
+    "language": "English",
+    "question": "If I run /config role without choosing a role in Vozen TTS, does it delete the Discord role or just remove the reading restriction?",
+    "required": [
+      "/config role",
+      "removes the restriction",
+      "does not delete"
+    ],
+    "neutralOpening": true,
+    "lunaReply": "Run `/config role` without the `role` option to remove the restriction on TTS message-based reading. This does not delete the Discord role or change any member’s Discord roles. Manage Server is required. Run `/config show` to read the current configuration.",
+    "lunaPromptSha256": "3b0edbaeb42366da9787e75dbedc57e55458c4b50609622e6c7974b59deae2e8"
+  },
+  {
+    "key": "tts-manager-permission/Portuguese",
+    "product": "TTS",
+    "language": "Portuguese",
+    "question": "No Vozen TTS, ter Gerir Cargos chega para mudar o cargo de prioridade na fila, ou preciso de Gerir Servidor?",
+    "required": [
+      "Manage Server",
+      "/config priority-role",
+      "role"
+    ],
+    "lunaPromptSha256": "a13c32a0a5536bf7eb7c7503aef349896ef095258ac1bbdbacbac83548e0898a",
+    "lunaReply": "Para alterar ou limpar a política de cargos prioritários do TTS, é necessária a permissão Manage Server; Manage Roles não é suficiente. Use /config priority-role com a opção role para escolher um cargo, ou sem opções para limpar a atribuição. Isto altera a política de TTS, não os cargos no Discord.",
+    "expectedContext": "field:TTS/server/priorityRoleId"
+  },
+  {
+    "key": "tts-manager-permission/English",
+    "product": "TTS",
+    "language": "English",
+    "question": "In Vozen TTS, is Manage Roles enough to change the queue priority role, or do I need Manage Server?",
+    "required": [
+      "Manage Server",
+      "/config priority-role",
+      "role"
+    ],
+    "lunaPromptSha256": "3f02f4ca27dddc79f7bf8c189a7e5d7a9c1d818608b10774f04869090e68db43",
+    "lunaReply": "Changing or clearing the TTS priority-role policy requires Manage Server; Manage Roles alone is not enough. Use /config priority-role with the optional role option to choose a role, or without an option to clear the assignment. This changes TTS policy, not Discord role membership.",
+    "expectedContext": "field:TTS/server/priorityRoleId"
+  },
+  {
+    "key": "helper-managed-role/Portuguese",
+    "product": "Helper",
+    "language": "Portuguese",
+    "question": "No Vozen Helper, posso por o cargo de um bot no painel de cargos, mesmo tendo Gerir Cargos?",
+    "required": [
+      "Integration-managed roles",
+      "below Helper's highest role",
+      "MANAGE_ROLES"
+    ],
+    "lunaPromptSha256": "e7eb478a4f122a73b931017b0e2ecc09d5941d3c0f0b1dfa80fefb6e10574d01",
+    "lunaReply": "Cargos geridos por integrações, incluindo cargos de bots, não podem ser oferecidos nos painéis de cargos Helper, mesmo por alguém da equipa com a permissão Manage Roles. Tanto essa pessoa como o Helper precisam da permissão Discord Manage Roles (MANAGE_ROLES). Use um cargo normal abaixo do cargo mais alto do Helper e dentro da hierarquia de cargos da própria pessoa da equipa. O proprietário do servidor está isento desta comparação de hierarquia; para os restantes, não basta que o bot esteja acima do cargo."
+  },
+  {
+    "key": "helper-managed-role/English",
+    "product": "Helper",
+    "language": "English",
+    "question": "In Vozen Helper, can I offer a bot-managed role in a role panel if I have Manage Roles?",
+    "required": [
+      "Integration-managed roles",
+      "below Helper's highest role",
+      "MANAGE_ROLES"
+    ],
+    "lunaPromptSha256": "4a0aeb633aa81018150ef9acc9d38cf48b77d8660143a0fb7e495ab43e7855e9",
+    "lunaReply": "Integration-managed roles, including bot roles, can’t be offered in Helper role panels, even by staff with Manage Roles. Both the staff member and Helper need Discord Manage Roles (MANAGE_ROLES). Use a regular role below Helper’s highest role and within the staff member’s own role hierarchy. The server owner is exempt from the publisher hierarchy check; the bot being higher is not enough for a non-owner publisher."
+  },
+  {
+    "key": "helper-publisher-hierarchy/Portuguese",
+    "product": "Helper",
+    "language": "Portuguese",
+    "question": "No Vozen Helper, no painel de cargos o bot esta acima de todos, mas o cargo que quero oferecer esta acima do meu. Isso chega?",
+    "required": [
+      "staff member",
+      "hierarchy",
+      "Manage Roles"
+    ],
+    "lunaPromptSha256": "e7eb478a4f122a73b931017b0e2ecc09d5941d3c0f0b1dfa80fefb6e10574d01",
+    "lunaReply": "Cargos geridos por integrações, incluindo cargos de bots, não podem ser oferecidos nos painéis de cargos Helper, mesmo por alguém da equipa com a permissão Manage Roles. Tanto essa pessoa como o Helper precisam da permissão Discord Manage Roles (MANAGE_ROLES). Use um cargo normal abaixo do cargo mais alto do Helper e dentro da hierarquia de cargos da própria pessoa da equipa. O proprietário do servidor está isento desta comparação de hierarquia; para os restantes, não basta que o bot esteja acima do cargo."
+  },
+  {
+    "key": "helper-publisher-hierarchy/English",
+    "product": "Helper",
+    "language": "English",
+    "question": "In Vozen Helper, the bot is above every role, but a role I want to offer in a role panel is above my own. Is the bot hierarchy enough?",
+    "required": [
+      "staff member",
+      "hierarchy",
+      "Manage Roles"
+    ],
+    "lunaPromptSha256": "4a0aeb633aa81018150ef9acc9d38cf48b77d8660143a0fb7e495ab43e7855e9",
+    "lunaReply": "Integration-managed roles, including bot roles, can’t be offered in Helper role panels, even by staff with Manage Roles. Both the staff member and Helper need Discord Manage Roles (MANAGE_ROLES). Use a regular role below Helper’s highest role and within the staff member’s own role hierarchy. The server owner is exempt from the publisher hierarchy check; the bot being higher is not enough for a non-owner publisher."
+  },
+  {
+    "key": "helper-role-selection/Portuguese",
+    "product": "Helper",
+    "language": "Portuguese",
+    "question": "No painle de cargos do Vozen Helper, quando uma pessoa escolhe outro cargo, troca o anterior ou fica com os dois?",
+    "required": [
+      "Selection mode",
+      "one role",
+      "several",
+      "that panel",
+      "replaces"
+    ],
+    "lunaPromptSha256": "2e4beaf222559383ce1688fab916cdb9aaea78e135ad58bc9e17f1fcd167f018",
+    "lunaReply": "Selection mode One role substitui os outros cargos oferecidos por esse painel quando escolhe um cargo diferente. Quando são permitidos vários cargos, as escolhas acumulam-se entre os cargos desse painel. Esta escolha não remove cargos do Discord que não estejam relacionados.\n\nEm Manage Vozen Helper, seleccione o servidor e abra Role panels para rever Selection mode. Confirme o painel pretendido em Role panel manager antes de guardar, pois guardar pode actualizar um painel real. O publicador e o Helper precisam da permissão Manage Roles, e aplica-se a hierarquia normal de cargos. Um painel já publicado guarda a sua própria política de selecção."
+  },
+  {
+    "key": "helper-role-selection/English",
+    "product": "Helper",
+    "language": "English",
+    "question": "In a Vozen Helper role panel, when someone chooses another role, does it replace the old one or add both?",
+    "required": [
+      "Selection mode",
+      "one role",
+      "several",
+      "that panel",
+      "replaces"
+    ],
+    "lunaPromptSha256": "0278c9888bbe24be1a3fc01fe6165084cc077d24ef0df7b1739bf1eec3b34aea",
+    "lunaReply": "Selection mode set to One role replaces other roles selected from that panel when someone chooses a different role. When several roles are allowed, choices accumulate among that panel’s roles. Unrelated Discord roles aren’t removed.\n\nIn Manage Vozen Helper, select the server and open Role panels to review Selection mode. Confirm the intended panel in Role panel manager before saving, since saving can update a real panel. Already published panels store their own selection policy. Both the publisher and Helper need Manage Roles, and the normal role hierarchy applies."
+  },
+  {
+    "key": "helper-role-toggle/Portuguese",
+    "product": "Helper",
+    "language": "Portuguese",
+    "question": "No Vozen Helper, quero que carregar outra vez no mesmo cargo no painel de cargos nao o retire. O que mudo?",
+    "required": [
+      "Remove the role when toggled off",
+      "Turn off",
+      "clicked again"
+    ],
+    "lunaPromptSha256": "0cb76e25910f9c706ba6b24aa486269a7337a55a29d9e8a5a7bafa6a4f8c96d1",
+    "lunaReply": "Desactive Remove the role when toggled off para manter o cargo atribuído quando o mesmo botão for clicado novamente. Em Manage Vozen Helper, selecione o servidor e abra Role panels. Reveja o painel pretendido em Role panel manager antes de guardar. Os painéis publicados guardam a própria política, por isso os painéis antigos podem não ser alterados. O publicador e o Helper precisam da permissão Manage Roles e da hierarquia de cargos normal do Discord."
+  },
+  {
+    "key": "helper-role-toggle/English",
+    "product": "Helper",
+    "language": "English",
+    "question": "In Vozen Helper, I want clicking the same role in a role panel again to keep it instead of removing it. Which setting changes that?",
+    "required": [
+      "Remove the role when toggled off",
+      "Turn off",
+      "clicked again"
+    ],
+    "lunaPromptSha256": "e70db26cf5e0e35453becbb932d1c8045a0a6f676eddf827c41716d134ba115b",
+    "lunaReply": "Turn off Remove the role when toggled off to keep the role assigned when the same button is clicked again. In Manage Vozen Helper, select the server and open Role panels. Review the intended panel in Role panel manager before saving; published panels keep their own policy, so older panels may not change. The publisher and Vozen Helper need Manage Roles and the normal role hierarchy."
+  },
+  {
+    "key": "music-locked-ratings-polarity/Portuguese",
+    "product": "Music",
+    "language": "Portuguese",
+    "question": "No Vozen Music, mesmo com o player bloqueado, os ouvintes ainda podem gostar de uma faixa e ver o que esta a tocar?",
+    "required": [
+      "Lock the player",
+      "/like",
+      "/dislike",
+      "/nowplaying",
+      "same voice"
+    ],
+    "expectedContext": "field:Music/server/player_locked",
+    "neutralOpening": true,
+    "lunaReply": "Com o Lock the player ativo, durante uma sessão, os ouvintes podem usar /like, /dislike e /nowplaying se estiverem no mesmo canal de voz que o Music e cumprirem as restrições do canal. O bloqueio restringe os controlos de reprodução, mas não torna estes comandos exclusivos para DJs nem para a música.",
+    "lunaPromptSha256": "e5b3fd8b45c476fa50455b972328c1514f5fbf3d02ba27059c3b5a3a27ebbfd2"
+  },
+  {
+    "key": "music-locked-ratings-polarity/English",
+    "product": "Music",
+    "language": "English",
+    "question": "In Vozen Music, if I lock the player, do listeners lose the ability to like a song or see what is playing?",
+    "required": [
+      "Lock the player",
+      "/like",
+      "/dislike",
+      "/nowplaying",
+      "same voice"
+    ],
+    "expectedContext": "field:Music/server/player_locked",
+    "neutralOpening": true,
+    "lunaReply": "With Lock the player on, listeners in an active session can still use /like, /dislike, and /nowplaying if they’re in Music’s voice channel and meet any channel restrictions. These commands aren’t DJ-only. The lock restricts playback controls but doesn’t stop or pause the song. Access requires the same voice call; it isn’t remote access.",
+    "lunaPromptSha256": "09a9a791d6a8c22a603460dde51a49cfc1ce248c22afce262fa1332fe48ccff8"
+  },
+  {
+    "key": "music-dj-assignment-polarity/Portuguese",
+    "product": "Music",
+    "language": "Portuguese",
+    "question": "No Vozen Music, tenho de atribuir os cargos de DJ no Discord depois de ativar os controlos so para DJs?",
+    "required": [
+      "DJ-only controls",
+      "DJ roles",
+      "does not grant or assign Discord roles"
+    ],
+    "expectedContext": "field:Music/server/djs_only",
+    "neutralOpening": true,
+    "lunaReply": "Ative os controlos exclusivos para DJ selecionando os cargos de DJ no painel Music. Depois, atribua os cargos pretendidos separadamente no Discord. Esta definição apenas verifica os cargos que cada membro já tem; não concede nem atribui cargos a ninguém.",
+    "lunaPromptSha256": "e425b5a584ed7aceaecb5230cd04e87c083fb1792a2fed9d4b94ded49c09023d"
+  },
+  {
+    "key": "music-dj-assignment-polarity/English",
+    "product": "Music",
+    "language": "English",
+    "question": "After turning on DJ-only controls in Vozen Music, should I assign DJ roles separately in Discord?",
+    "required": [
+      "DJ-only controls",
+      "DJ roles",
+      "does not grant or assign Discord roles"
+    ],
+    "expectedContext": "field:Music/server/djs_only",
+    "neutralOpening": true,
+    "lunaReply": "DJ-only controls do not grant or assign Discord roles. A manager selects DJ roles in the Music dashboard, then assigns the intended roles separately in Discord. The setting only checks which roles a member already holds.",
+    "lunaPromptSha256": "3a45844b100d71653e84e271003cae1f819ef4c96b4c6ff66bc491b1c36757a5"
+  },
+  {
+    "key": "music-manager-voice-polarity/Portuguese",
+    "product": "Music",
+    "language": "Portuguese",
+    "question": "No Vozen Music, sou gestor. Com os controlos so para DJs, tenho de entrar na mesma chamada ou posso pausar sem entrar?",
+    "required": [
+      "server managers",
+      "same-call"
+    ],
+    "expectedContext": "field:Music/server/djs_only",
+    "neutralOpening": true,
+    "lunaReply": "Os gestores do servidor também têm de estar no mesmo canal de voz que o Music para pausar ou controlar a música quando os controlos exclusivos para DJs estão ativos. O cargo de gestor não permite pausar nem parar à distância.",
+    "lunaPromptSha256": "06bc6b3e742db886f9715acfdf4fc15233e27d4fada3cc6e4fe8409464c2151e"
+  },
+  {
+    "key": "music-manager-voice-polarity/English",
+    "product": "Music",
+    "language": "English",
+    "question": "In Vozen Music, I'm a server manager. With DJ-only controls on, do I still need to join the same voice call, or can I pause without joining?",
+    "required": [
+      "server managers",
+      "same-call"
+    ],
+    "expectedContext": "field:Music/server/djs_only",
+    "neutralOpening": true,
+    "lunaReply": "Server managers can use DJ-only controls, but they must join Music’s voice channel to pause or otherwise control it. Manager status does not allow remote pause or stop.",
+    "lunaPromptSha256": "c4e0b3ff2bc4e33c237ddaa410a803fe8822d6092f7c4936a7ecf3442488eb62"
+  },
+  {
+    "key": "tts-clear-allowed-role-polarity/Portuguese",
+    "product": "TTS",
+    "language": "Portuguese",
+    "question": "No Vozen TTS, usar /config role sem escolher cargo serve para remover a restricao de leitura sem apagar o cargo do Discord?",
+    "required": [
+      "/config role",
+      "removes the restriction",
+      "does not delete"
+    ],
+    "neutralOpening": true,
+    "lunaReply": "Usa /config role sem a opção role para remover a restrição à leitura de mensagens por TTS. Isto não elimina o cargo do Discord nem altera os cargos de qualquer membro. É necessária a permissão Manage Server. /config show apresenta a configuração atual.",
+    "lunaPromptSha256": "a254d72805051d42d1d2e7b3ff14956903474bf8cfde579f3689cd634d500330"
+  },
+  {
+    "key": "tts-clear-allowed-role-polarity/English",
+    "product": "TTS",
+    "language": "English",
+    "question": "In Vozen TTS, does /config role without a role remove the reading restriction while keeping the Discord role?",
+    "required": [
+      "/config role",
+      "removes the restriction",
+      "does not delete"
+    ],
+    "neutralOpening": true,
+    "lunaReply": "Run `/config role` without the `role` option to remove the restriction on TTS message-based reading. This does not delete the Discord role or change any member’s Discord roles. Manage Server is required. Run `/config show` to read the current configuration.",
+    "lunaPromptSha256": "3b0edbaeb42366da9787e75dbedc57e55458c4b50609622e6c7974b59deae2e8"
+  }
+]

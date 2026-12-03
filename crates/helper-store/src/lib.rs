@@ -912,7 +912,23 @@ pub struct QuarantineRecord {
     pub created_at: i64,
 }
 
+pub const TICKET_STAFF_NOTICE: i64 = 1 << 40;
+
 impl Store {
+    pub fn ticket_delivery_lock_file(&self, channel_id: u64) -> Result<Option<std::fs::File>> {
+        let Some(path) = self.database_path.as_deref() else {
+            return Ok(None);
+        };
+        let slot = (channel_id >> 22) % 64;
+        let file = std::fs::OpenOptions::new()
+            .create(true)
+            .truncate(false)
+            .read(true)
+            .write(true)
+            .open(path.with_extension(format!("ticket-delivery-{slot}.lock")))?;
+        Ok(Some(file))
+    }
+
     pub fn open(path: impl AsRef<Path>) -> Result<Self> {
         if let Some(parent) = path.as_ref().parent() {
             std::fs::create_dir_all(parent)?;
@@ -1003,7 +1019,7 @@ impl Store {
     }
 
     pub fn migrate(&self) -> Result<()> {
-        let conn = self.conn.lock().expect("store mutex poisoned");
+        let mut conn = self.conn.lock().expect("store mutex poisoned");
         // Node-era databases can lack timestamps and/or the annual marker.
         // Add columns without rebuilding the table or resetting announcements.
         // A zero legacy timestamp means unknown, not the member's birth date.
@@ -1093,25 +1109,33 @@ impl Store {
         if suggestion_channel_exists == 0 {
             conn.execute("ALTER TABLE suggestions ADD COLUMN channel_id TEXT", [])?;
         }
+        // The Helper and Assistant can open the same ticket database at startup.
+        let ticket_migration = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
         for (column, definition) in [
             ("category", "TEXT NOT NULL DEFAULT 'general'"),
             ("priority", "TEXT NOT NULL DEFAULT 'normal'"),
             ("notes", "TEXT NOT NULL DEFAULT ''"),
             ("csat", "INTEGER"),
             ("closed_at", "INTEGER"),
+            ("ai_attempted_at", "INTEGER"),
+            ("ai_progress", "INTEGER NOT NULL DEFAULT 0"),
+            ("ai_language", "TEXT"),
+            ("ai_product", "TEXT"),
+            ("ai_pending_command", "TEXT"),
         ] {
-            let exists: i64 = conn.query_row(
+            let exists: i64 = ticket_migration.query_row(
                 "SELECT COUNT(*) FROM pragma_table_info('tickets') WHERE name=?1",
                 [column],
                 |row| row.get(0),
             )?;
             if exists == 0 {
-                conn.execute(
+                ticket_migration.execute(
                     &format!("ALTER TABLE tickets ADD COLUMN {column} {definition}"),
                     [],
                 )?;
             }
         }
+        ticket_migration.commit()?;
         // Consecutive delivery failures, so the scheduler can back off and give
         // up on targets that can never succeed instead of retrying every second.
         let scheduled_attempts_exists: i64 = conn.query_row(
@@ -1509,6 +1533,16 @@ impl Store {
             "UPDATE cases SET reason=?3 WHERE id=?1 AND guild_id=?2",
             params![case_id, guild_id, reason],
         )? > 0)
+    }
+
+    pub fn record_ticket_ai_usage(&self, guild_id: &str, now: DateTime<Utc>) -> Result<()> {
+        let period = now.format("%Y-%m").to_string();
+        let conn = self.conn.lock().expect("store mutex poisoned");
+        conn.execute(
+            "INSERT INTO helper_usage(guild_id,user_id,quota_key,period,used) VALUES(?1,'ticket-ai','responses',?2,1) ON CONFLICT(guild_id,user_id,quota_key,period) DO UPDATE SET used=used+1",
+            params![guild_id, period],
+        )?;
+        Ok(())
     }
 
     pub fn consume_quota(
@@ -6167,6 +6201,135 @@ impl Store {
         ).optional()?)
     }
 
+    pub fn enable_ticket_ai(&self, guild_id: &str, channel_id: &str) -> Result<()> {
+        let conn = self.conn.lock().expect("store mutex poisoned");
+        conn.execute(
+            "UPDATE tickets SET ai_attempted_at=0 WHERE guild_id=?1 AND channel_id=?2 AND ai_attempted_at IS NULL AND status='open' AND claimed_by IS NULL",
+            params![guild_id, channel_id],
+        )?;
+        Ok(())
+    }
+
+    pub fn reserve_ticket_ai(
+        &self,
+        guild_id: &str,
+        channel_id: &str,
+        opener_id: &str,
+        message_id: i64,
+        human_only: bool,
+    ) -> Result<bool> {
+        let conn = self.conn.lock().expect("store mutex poisoned");
+        Ok(conn.execute(
+            "UPDATE tickets SET ai_attempted_at=CASE WHEN ?5 THEN -1 ELSE ?4 END WHERE guild_id=?1 AND channel_id=?2 AND opener_id=?3 AND ai_attempted_at>=0 AND (ai_attempted_at<?4 OR ?5) AND status='open' AND claimed_by IS NULL",
+            params![guild_id, channel_id, opener_id, message_id, human_only],
+        )? == 1)
+    }
+
+    pub fn ticket_ai_progress(
+        &self,
+        guild_id: &str,
+        channel_id: &str,
+        message_id: i64,
+    ) -> Result<Option<i64>> {
+        let conn = self.conn.lock().expect("store mutex poisoned");
+        Ok(conn.query_row(
+            "SELECT ai_progress FROM tickets WHERE guild_id=?1 AND channel_id=?2 AND ai_attempted_at=?3 AND status='open' AND claimed_by IS NULL",
+            params![guild_id, channel_id, message_id],
+            |row| row.get(0),
+        ).optional()?)
+    }
+
+    pub fn record_ticket_ai_progress(
+        &self,
+        guild_id: &str,
+        channel_id: &str,
+        progress: i64,
+    ) -> Result<()> {
+        let conn = self.conn.lock().expect("store mutex poisoned");
+        conn.execute(
+            "UPDATE tickets SET ai_progress=ai_progress | ?3 WHERE guild_id=?1 AND channel_id=?2",
+            params![guild_id, channel_id, progress],
+        )?;
+        Ok(())
+    }
+
+    pub fn ticket_ai_pending_command(
+        &self,
+        guild_id: &str,
+        channel_id: &str,
+        message_id: i64,
+    ) -> Result<Option<String>> {
+        let conn = self.conn.lock().expect("store mutex poisoned");
+        Ok(conn.query_row(
+            "SELECT ai_pending_command FROM tickets WHERE guild_id=?1 AND channel_id=?2 AND ai_attempted_at=?3 AND status='open' AND claimed_by IS NULL",
+            params![guild_id, channel_id, message_id],
+            |row| row.get::<_, Option<String>>(0),
+        ).optional()?.flatten())
+    }
+
+    pub fn record_ticket_ai_reply(
+        &self,
+        guild_id: &str,
+        channel_id: &str,
+        message_id: i64,
+        progress: i64,
+        pending_command: Option<&str>,
+    ) -> Result<()> {
+        let conn = self.conn.lock().expect("store mutex poisoned");
+        conn.execute(
+            "UPDATE tickets SET ai_progress=ai_progress | ?4, ai_pending_command=?5 WHERE guild_id=?1 AND channel_id=?2 AND ai_attempted_at=?3 AND status='open' AND claimed_by IS NULL",
+            params![guild_id, channel_id, message_id, progress, pending_command],
+        )?;
+        Ok(())
+    }
+
+    pub fn ticket_ai_language(&self, guild_id: &str, channel_id: &str) -> Result<Option<String>> {
+        let conn = self.conn.lock().expect("store mutex poisoned");
+        Ok(conn.query_row(
+            "SELECT ai_language FROM tickets WHERE guild_id=?1 AND channel_id=?2 AND status='open' AND claimed_by IS NULL",
+            params![guild_id, channel_id],
+            |row| row.get::<_, Option<String>>(0),
+        ).optional()?.flatten())
+    }
+
+    pub fn ticket_ai_product(
+        &self,
+        guild_id: &str,
+        channel_id: &str,
+        message_id: i64,
+        product: Option<&str>,
+    ) -> Result<Option<String>> {
+        let conn = self.conn.lock().expect("store mutex poisoned");
+        Ok(conn.query_row(
+            "UPDATE tickets SET ai_product=COALESCE(?4, ai_product) WHERE guild_id=?1 AND channel_id=?2 AND ai_attempted_at=?3 AND status='open' AND claimed_by IS NULL RETURNING ai_product",
+            params![guild_id, channel_id, message_id, product],
+            |row| row.get::<_, Option<String>>(0),
+        ).optional()?.flatten())
+    }
+
+    pub fn remember_ticket_ai_language(
+        &self,
+        guild_id: &str,
+        channel_id: &str,
+        message_id: i64,
+        language: &str,
+    ) -> Result<()> {
+        let conn = self.conn.lock().expect("store mutex poisoned");
+        conn.execute(
+            "UPDATE tickets SET ai_language=?4 WHERE guild_id=?1 AND channel_id=?2 AND ai_attempted_at=?3 AND status='open' AND claimed_by IS NULL",
+            params![guild_id, channel_id, message_id, language],
+        )?;
+        Ok(())
+    }
+
+    pub fn reserve_ticket_staff_notice(&self, guild_id: &str, channel_id: &str) -> Result<bool> {
+        let conn = self.conn.lock().expect("store mutex poisoned");
+        Ok(conn.execute(
+            "UPDATE tickets SET ai_progress=ai_progress | ?3 WHERE guild_id=?1 AND channel_id=?2 AND ai_attempted_at>0 AND status='open' AND claimed_by IS NULL AND (ai_progress & ?3)=0",
+            params![guild_id, channel_id, TICKET_STAFF_NOTICE],
+        )? == 1)
+    }
+
     pub fn claim_ticket(&self, channel_id: &str, user_id: &str) -> Result<bool> {
         let conn = self.conn.lock().expect("store mutex poisoned");
         Ok(conn.execute(
@@ -7655,6 +7818,31 @@ mod tests {
         assert_eq!(store.poll_counts(id, 2).unwrap(), vec![0, 1]);
     }
     use helper_contracts::{EntitlementSnapshot, Plan, SessionClaims};
+
+    #[test]
+    fn moderation_records_and_reason_updates_stay_in_the_selected_guild() {
+        let store = Store::open(":memory:").unwrap();
+        let warning = store
+            .record_case("guild-a", "warn", "member", "moderator", "test warning", None)
+            .unwrap();
+        store
+            .record_case("guild-a", "violation", "member", "moderator", "test rule", None)
+            .unwrap();
+        store
+            .record_case("guild-a", "note", "member", "moderator", "test note", None)
+            .unwrap();
+
+        assert!(!store.update_case_reason("guild-b", warning, "wrong server").unwrap());
+        assert!(!store.update_case_reason("guild-a", 0, "missing case").unwrap());
+        assert!(store.update_case_reason("guild-a", warning, "updated warning").unwrap());
+
+        let cases = store.cases_for_target("guild-a", "member", 10).unwrap();
+        assert_eq!(cases.len(), 3);
+        assert_eq!(cases.iter().find(|case| case.id == warning).unwrap().reason, "updated warning");
+        assert!(cases.iter().any(|case| case.kind == "violation" && case.reason == "test rule"));
+        assert!(cases.iter().any(|case| case.kind == "note" && case.reason == "test note"));
+        assert!(store.cases_for_target("guild-b", "member", 10).unwrap().is_empty());
+    }
 
     #[test]
     fn schema_and_case_round_trip() {
@@ -10994,6 +11182,39 @@ mod tests {
         assert_eq!(status("e3", "x").as_deref(), Some("registered"));
         assert_eq!(status("e", "b").as_deref(), Some("registered"));
         assert_eq!(status("e2", "d").as_deref(), Some("registered"));
+    }
+
+    #[test]
+    fn migration_adds_pending_command_without_resetting_existing_tickets() -> Result<()> {
+        let path = std::env::temp_dir().join(format!("vozen-ticket-migration-{}.db", Uuid::new_v4()));
+        let store = Store::open(&path)?;
+        store.open_ticket("guild", "opener", "ticket")?;
+        store.enable_ticket_ai("guild", "ticket")?;
+        assert!(store.reserve_ticket_ai("guild", "ticket", "opener", 1, false)?);
+        store.record_ticket_ai_progress("guild", "ticket", 42)?;
+        store.remember_ticket_ai_language("guild", "ticket", 1, "Portuguese")?;
+        store.conn.lock().unwrap().execute("ALTER TABLE tickets DROP COLUMN ai_pending_command", [])?;
+        drop(store);
+
+        let ready = std::sync::Barrier::new(2);
+        let (store, other) = std::thread::scope(|scope| -> Result<_> {
+            let opening = scope.spawn(|| {
+                ready.wait();
+                Store::open(&path)
+            });
+            ready.wait();
+            Ok((Store::open(&path)?, opening.join().unwrap()?))
+        })?;
+        assert_eq!(other.ticket_ai_pending_command("guild", "ticket", 1)?, None);
+        drop(other);
+        assert_eq!(store.ticket_ai_progress("guild", "ticket", 1)?, Some(42));
+        assert_eq!(store.ticket_ai_language("guild", "ticket")?.as_deref(), Some("Portuguese"));
+        assert_eq!(store.ticket_ai_pending_command("guild", "ticket", 1)?, None);
+        store.record_ticket_ai_reply("guild", "ticket", 1, 0, Some("/skip"))?;
+        assert_eq!(store.ticket_ai_pending_command("guild", "ticket", 1)?.as_deref(), Some("/skip"));
+        drop(store);
+        std::fs::remove_file(path)?;
+        Ok(())
     }
 
     #[test]

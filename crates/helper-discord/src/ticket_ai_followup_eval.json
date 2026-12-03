@@ -1,0 +1,74 @@
+[
+  {
+    "key": "tts-blocked-parent-pt",
+    "fieldId": "TTS/server/blockedRoleId",
+    "q": "No Vozen TTS, um membro tem um cargo bloqueado e outro prioritario. Pode usar /tts?",
+    "language": "Portuguese"
+  },
+  {
+    "key": "tts-blocked-premium-follow-pt",
+    "fieldId": "TTS/server/blockedRoleId",
+    "q": "E se tiver Premium?",
+    "language": "Portuguese"
+  },
+  {
+    "key": "tts-priority-parent-en",
+    "fieldId": "TTS/server/priorityRoleId",
+    "q": "In Vozen TTS, what does the priority role do?",
+    "language": "English"
+  },
+  {
+    "key": "tts-priority-interrupt-follow-en",
+    "fieldId": "TTS/server/priorityRoleId",
+    "q": "Does it interrupt the current audio?",
+    "language": "English"
+  },
+  {
+    "key": "helper-record-parent-pt",
+    "fieldId": "Helper/protection.antispam/alertOnly",
+    "q": "No dashboard do Vozen Helper, o que faz Apenas registar incidentes na Protecao contra spam?",
+    "language": "Portuguese"
+  },
+  {
+    "key": "helper-record-delete-follow-pt",
+    "fieldId": "Helper/protection.antispam/alertOnly",
+    "q": "Isto apaga tambem as mensagens?",
+    "language": "Portuguese"
+  },
+  {
+    "key": "helper-dm-parent-en",
+    "fieldId": "Helper/protection.antispam/warningDelivery",
+    "q": "In the Vozen Helper dashboard, what does Direct message only in Send warnings via mean?",
+    "language": "English"
+  },
+  {
+    "key": "helper-dm-failure-follow-en",
+    "fieldId": "Helper/protection.antispam/warningDelivery",
+    "q": "What if their DMs are blocked?",
+    "language": "English"
+  },
+  {
+    "key": "music-personal-parent-pt",
+    "fieldId": "Music/personal/privacy.enabled",
+    "q": "No dashboard do Vozen Music, como uso My time tracking?",
+    "language": "Portuguese"
+  },
+  {
+    "key": "music-personal-save-follow-pt",
+    "fieldId": "Music/personal/privacy.enabled",
+    "q": "Tenho de clicar em Save changes?",
+    "language": "Portuguese"
+  },
+  {
+    "key": "music-station-parent-en",
+    "fieldId": "Music/server/default_station",
+    "q": "In the Vozen Music dashboard, how do I change Default station?",
+    "language": "English"
+  },
+  {
+    "key": "music-station-now-follow-en",
+    "fieldId": "Music/server/default_station",
+    "q": "Does that change the current song immediately?",
+    "language": "English"
+  }
+]

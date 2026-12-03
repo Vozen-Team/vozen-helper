@@ -19,5 +19,8 @@
   "r_76dcd789bfcb": "Sorteo no encontrado, todavía activo, todavía anunciándose o sin otros participantes para elegir.",
   "r_03bbc7b8b6ed": " {0} rol(es) guardado(s) ya no existen y se descartaron.",
   "r_db9acf706d49": "Cuarentena retirada de <@{0}>; {1} rol(es) restaurado(s).{2}",
-  "r_1b29f6412df3": "Restauración parcial de los roles de cuarentena de <@{0}>: {1} rol(es) restaurado(s), {2} aún pendiente(s). Los roles pendientes están guardados; comprueba los permisos y vuelve a ejecutar /unquarantine.{3}"
+  "r_1b29f6412df3": "Restauración parcial de los roles de cuarentena de <@{0}>: {1} rol(es) restaurado(s), {2} aún pendiente(s). Los roles pendientes están guardados; comprueba los permisos y vuelve a ejecutar /unquarantine.{3}",
+  "r_11fea246bc0a": "Panel de control: https://vozen.org/panel/helper/#/servers",
+  "r_3cc9795097c1": "Todavía no se ha podido pausar el asistente. Vuelve a pulsar Claim.",
+  "r_9547fb59762d": "Se ha asignado el ticket. Las respuestas de IA están en pausa para este ticket."
 }

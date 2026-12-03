@@ -19,5 +19,8 @@
   "r_76dcd789bfcb": "Premietrekningen ble ikke funnet, er fortsatt aktiv, blir fortsatt kunngjort eller har ingen andre deltakere å velge blant.",
   "r_03bbc7b8b6ed": " {0} lagrede rolle(r) finnes ikke lenger og ble fjernet.",
   "r_db9acf706d49": "Karantene fjernet fra <@{0}>; {1} roller gjenopprettet.{2}",
-  "r_1b29f6412df3": "Roller etter karantene delvis gjenopprettet for <@{0}>: {1} roller gjenopprettet, {2} venter fortsatt. Ventende roller er lagret; kontroller tillatelser, og prøv /unquarantine igjen.{3}"
+  "r_1b29f6412df3": "Roller etter karantene delvis gjenopprettet for <@{0}>: {1} roller gjenopprettet, {2} venter fortsatt. Ventende roller er lagret; kontroller tillatelser, og prøv /unquarantine igjen.{3}",
+  "r_11fea246bc0a": "Kontrollpanel: https://vozen.org/panel/helper/#/servers",
+  "r_3cc9795097c1": "Assistenten kunne ikke settes på pause ennå. Trykk på Claim på nytt.",
+  "r_9547fb59762d": "Brukerstøttesak overtatt. KI-svar er satt på pause for denne saken."
 }

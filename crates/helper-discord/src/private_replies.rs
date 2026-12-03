@@ -403,13 +403,34 @@ mod tests {
     }
 
     #[test]
+    fn dashboard_and_ticket_claim_replies_use_the_discord_locale() {
+        for (source, portuguese) in [
+            (
+                "Dashboard: https://vozen.org/panel/helper/#/servers",
+                "Painel: https://vozen.org/panel/helper/#/servers",
+            ),
+            (
+                "Ticket claimed. AI replies are paused for this ticket.",
+                "Ticket assumido. As respostas da IA foram pausadas neste ticket.",
+            ),
+            (
+                "Could not pause the assistant yet. Please try Claim again.",
+                "Ainda não foi possível pausar o assistente. Clique em Claim novamente.",
+            ),
+        ] {
+            assert_eq!(text("pt-BR", source), portuguese);
+            assert_eq!(text("en-US", source), source);
+        }
+    }
+
+    #[test]
     fn every_discord_locale_has_every_source_key_and_the_same_placeholders() {
         let data = catalogue();
         assert_eq!(DISCORD_LOCALES.len(), 32);
         for locale in DISCORD_LOCALES {
             let translated = &data.languages[*locale];
             assert_eq!(translated.len(), data.sources.len(), "{locale}");
-            assert_eq!(data.words[*locale].len(), 18);
+            assert_eq!(data.words[*locale].len(), 19);
             for key in [
                 "complete",
                 "pending",
@@ -421,6 +442,7 @@ mod tests {
                 "disabled immediately",
                 "registered",
                 "checked_in",
+                "waitlisted",
                 "credits",
                 "exports",
                 "erasure",

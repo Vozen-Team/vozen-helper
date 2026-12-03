@@ -1,0 +1,74 @@
+[
+  {
+    "key": "skip-mods-pt",
+    "fieldId": "Music/server/skip.access",
+    "q": "No Vozen Music, onde faço para só os moderadores poderem saltar faixas?",
+    "language": "Portuguese"
+  },
+  {
+    "key": "skip-mods-en",
+    "fieldId": "Music/server/skip.access",
+    "q": "In Vozen Music, how do I let only moderators skip songs?",
+    "language": "English"
+  },
+  {
+    "key": "skip-vote-mode-pt",
+    "fieldId": "Music/server/skip.mode",
+    "q": "No Music, quero que saltar musica precise de votos em vez de um clique. Onde mudo isso?",
+    "language": "Portuguese"
+  },
+  {
+    "key": "skip-vote-mode-en",
+    "fieldId": "Music/server/skip.mode",
+    "q": "In Music, how do I make people vote before skipping instead of skipping immediately?",
+    "language": "English"
+  },
+  {
+    "key": "skip-denominator-pt",
+    "fieldId": "Music/server/skip.majority_scope",
+    "q": "No dashboard do Vozen Music, na votação para saltar, contam todos na chamada ou apenas quem pode votar?",
+    "language": "Portuguese"
+  },
+  {
+    "key": "skip-denominator-en",
+    "fieldId": "Music/server/skip.majority_scope",
+    "q": "In the Vozen Music dashboard, who counts toward the majority when a skip needs votes?",
+    "language": "English"
+  },
+  {
+    "key": "skip-empty-mods-pt",
+    "fieldId": "Music/server/skip.moderator_roles",
+    "q": "No Vozen Music, a lista de cargos de moderador para saltar está vazia. Quem pode votar?",
+    "language": "Portuguese"
+  },
+  {
+    "key": "skip-dj-bypass-en",
+    "fieldId": "Music/server/skip.moderator_roles",
+    "q": "In Vozen Music, Moderator roles is empty. Can DJs ignore the majority vote?",
+    "language": "English"
+  },
+  {
+    "key": "server-tracking-off-pt",
+    "fieldId": "Music/server/statistics",
+    "q": "No dashboard do Music, se o servidor desligar Allow time tracking, apaga o meu tempo ou muda a minha preferência?",
+    "language": "Portuguese"
+  },
+  {
+    "key": "server-tracking-off-en",
+    "fieldId": "Music/server/statistics",
+    "q": "In the Music dashboard, if the server turns off Allow time tracking, is my recorded time erased or my personal preference changed?",
+    "language": "English"
+  },
+  {
+    "key": "personal-on-hidden-pt",
+    "fieldId": "Music/personal/privacy.enabled",
+    "q": "No Music, se desligar e voltar a ligar My time tracking, fico visível logo na tabela?",
+    "language": "Portuguese"
+  },
+  {
+    "key": "personal-on-hidden-en",
+    "fieldId": "Music/personal/privacy.enabled",
+    "q": "In Music, if I turn My time tracking off and on again, do I immediately appear on the leaderboard?",
+    "language": "English"
+  }
+]

@@ -19,5 +19,8 @@
   "r_76dcd789bfcb": "Concursul nu a fost găsit, este încă activ, este încă în curs de anunțare sau nu are alți participanți din care să se aleagă.",
   "r_03bbc7b8b6ed": " Roluri salvate care nu mai există și au fost eliminate: {0}.",
   "r_db9acf706d49": "Carantină eliminată pentru <@{0}>; {1} roluri restabilite.{2}",
-  "r_1b29f6412df3": "Roluri din carantină restabilite parțial pentru <@{0}>: {1} restabilite, {2} încă în așteptare. Rolurile în așteptare sunt salvate; verifică permisiunile și reîncearcă /unquarantine.{3}"
+  "r_1b29f6412df3": "Roluri din carantină restabilite parțial pentru <@{0}>: {1} restabilite, {2} încă în așteptare. Rolurile în așteptare sunt salvate; verifică permisiunile și reîncearcă /unquarantine.{3}",
+  "r_11fea246bc0a": "Panou de control: https://vozen.org/panel/helper/#/servers",
+  "r_3cc9795097c1": "Asistentul nu a putut fi pus încă pe pauză. Apasă din nou pe Claim.",
+  "r_9547fb59762d": "Tichetul a fost preluat. Răspunsurile AI sunt puse pe pauză pentru acest tichet."
 }

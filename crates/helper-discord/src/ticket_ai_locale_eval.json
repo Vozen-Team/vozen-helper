@@ -1,0 +1,58 @@
+[
+  {
+    "fieldId": "Helper/protection.antispam/floodCount",
+    "language": "Portuguese",
+    "q": "No painel do Vozen Helper, em Proteção contra spam, o que faz `Número de mensagens` e onde fica?",
+    "expectedLabel": "Número de mensagens",
+    "key": "pt-ui-1"
+  },
+  {
+    "fieldId": "Helper/protection.antispam/windowSeconds",
+    "language": "Portuguese",
+    "q": "No painel do Vozen Helper, em Proteção contra spam, o que faz `Durante (segundos)` e onde fica?",
+    "expectedLabel": "Durante (segundos)",
+    "key": "pt-ui-2"
+  },
+  {
+    "fieldId": "Helper/protection.antispam/timeoutSeconds",
+    "language": "Portuguese",
+    "q": "No painel do Vozen Helper, em Proteção contra spam, o que faz `Duração do timeout (segundos)` e onde fica?",
+    "expectedLabel": "Duração do timeout (segundos)",
+    "key": "pt-ui-3"
+  },
+  {
+    "fieldId": "Helper/protection.antispam/alertOnly",
+    "language": "Portuguese",
+    "q": "No painel do Vozen Helper, em Proteção contra spam, o que faz `Apenas registar incidentes` e onde fica?",
+    "expectedLabel": "Apenas registar incidentes",
+    "key": "pt-ui-4"
+  },
+  {
+    "fieldId": "Helper/protection.antispam/floodCount",
+    "language": "Portuguese",
+    "q": "No painel do Vozen Helper, em Proteção contra spam, o que faz Número de mensagens e onde fica?",
+    "expectedLabel": "Número de mensagens",
+    "key": "pt-ui-unquoted-1"
+  },
+  {
+    "fieldId": "Helper/protection.antispam/windowSeconds",
+    "language": "Portuguese",
+    "q": "No painel do Vozen Helper, em Proteção contra spam, o que faz Durante (segundos) e onde fica?",
+    "expectedLabel": "Durante (segundos)",
+    "key": "pt-ui-unquoted-2"
+  },
+  {
+    "fieldId": "Helper/protection.antispam/timeoutSeconds",
+    "language": "Portuguese",
+    "q": "No painel do Vozen Helper, em Proteção contra spam, o que faz Duração do timeout (segundos) e onde fica?",
+    "expectedLabel": "Duração do timeout (segundos)",
+    "key": "pt-ui-unquoted-3"
+  },
+  {
+    "fieldId": "Helper/protection.antispam/alertOnly",
+    "language": "Portuguese",
+    "q": "No painel do Vozen Helper, em Proteção contra spam, o que faz Apenas registar incidentes e onde fica?",
+    "expectedLabel": "Apenas registar incidentes",
+    "key": "pt-ui-unquoted-4"
+  }
+]

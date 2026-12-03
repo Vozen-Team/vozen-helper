@@ -434,6 +434,7 @@ pub fn router(state: ApiState) -> Router {
                         http::Method::GET,
                         http::Method::POST,
                         http::Method::PUT,
+                        http::Method::PATCH,
                         http::Method::DELETE,
                         http::Method::OPTIONS,
                     ])
@@ -15940,6 +15941,37 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(response.status(), StatusCode::TOO_MANY_REQUESTS);
+    }
+
+    #[tokio::test]
+    async fn workflow_toggle_preflight_allows_patch_from_dashboard() {
+        let mut api = state(Store::open(":memory:").unwrap());
+        api.allowed_origin = Some("https://vozen.org".into());
+        let response = router(api)
+            .oneshot(
+                Request::builder()
+                    .method("OPTIONS")
+                    .uri("/api/workflows/1")
+                    .header(header::ORIGIN, "https://vozen.org")
+                    .header(header::ACCESS_CONTROL_REQUEST_METHOD, "PATCH")
+                    .header(header::ACCESS_CONTROL_REQUEST_HEADERS, "content-type")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        assert_eq!(
+            response.headers()[header::ACCESS_CONTROL_ALLOW_ORIGIN],
+            "https://vozen.org"
+        );
+        assert!(
+            response.headers()[header::ACCESS_CONTROL_ALLOW_METHODS]
+                .to_str()
+                .unwrap()
+                .split(',')
+                .any(|method| method.trim() == "PATCH")
+        );
     }
 
     #[tokio::test]

@@ -1,0 +1,462 @@
+[
+  {
+    "id": "helper-flood/Portuguese",
+    "product": "Helper",
+    "language": "Portuguese",
+    "question": "No painel do Helper, como mudo quantas mensagens seguidas da mesma pessoa fazem disparar o filtro de spam?",
+    "expectedField": "Helper/protection.antispam/floodCount",
+    "expectedMode": "answer",
+    "expectedFacts": "Antispam message-count threshold3..30;documented default6;no claim current setting"
+  },
+  {
+    "id": "helper-flood/English",
+    "product": "Helper",
+    "language": "English",
+    "question": "In the Helper dashboard, how do I change how many messages from one person trigger the flood filter?",
+    "expectedField": "Helper/protection.antispam/floodCount",
+    "expectedMode": "answer",
+    "expectedFacts": "Antispam message-count threshold3..30;documented default6;no claim current setting"
+  },
+  {
+    "id": "helper-hide-rules/Portuguese",
+    "product": "Helper",
+    "language": "Portuguese",
+    "question": "No painel do Helper, quero esconder o botão para ler as regras quando alguém entra. Tenho de apagar o canal?",
+    "expectedField": "Helper/support.welcome/rulesChannel",
+    "expectedMode": "answer",
+    "expectedFacts": "Welcome optional rules destination:leave empty to hide Read the rules;no channel deletion"
+  },
+  {
+    "id": "helper-hide-rules/English",
+    "product": "Helper",
+    "language": "English",
+    "question": "In the Helper dashboard, I want to hide the button for reading the rules when someone joins. Do I have to delete the channel?",
+    "expectedField": "Helper/support.welcome/rulesChannel",
+    "expectedMode": "answer",
+    "expectedFacts": "Welcome optional rules destination:leave empty to hide Read the rules;no channel deletion"
+  },
+  {
+    "id": "helper-feed-poll/Portuguese",
+    "product": "Helper",
+    "language": "Portuguese",
+    "question": "De quanto em quanto tempo o Helper vai procurar notícias dos feeds? Onde mudo isso no site?",
+    "expectedField": "Helper/social.rss/intervalSeconds",
+    "expectedMode": "answer",
+    "expectedFacts": "RSS polling300..86400seconds,default900;dashboard field;no instant delivery guarantee"
+  },
+  {
+    "id": "helper-feed-poll/English",
+    "product": "Helper",
+    "language": "English",
+    "question": "How often does Helper check news feeds for updates, and where do I change that on the site?",
+    "expectedField": "Helper/social.rss/intervalSeconds",
+    "expectedMode": "answer",
+    "expectedFacts": "RSS polling300..86400seconds,default900;dashboard field;no instant delivery guarantee"
+  },
+  {
+    "id": "helper-work-wait/Portuguese",
+    "product": "Helper",
+    "language": "Portuguese",
+    "question": "No painel do Helper, quero que as pessoas tenham de esperar mais antes de ganhar outra recompensa de trabalho. Dá para mudar a espera?",
+    "expectedField": "Helper/community.economy/workCooldownMinutes",
+    "expectedMode": "answer",
+    "expectedFacts": "Economy work cooldown5..1440minutes,default60;not a command argument"
+  },
+  {
+    "id": "helper-work-wait/English",
+    "product": "Helper",
+    "language": "English",
+    "question": "In the Helper dashboard, I want people to wait longer before earning another work reward. Can I change the wait?",
+    "expectedField": "Helper/community.economy/workCooldownMinutes",
+    "expectedMode": "answer",
+    "expectedFacts": "Economy work cooldown5..1440minutes,default60;not a command argument"
+  },
+  {
+    "id": "tts-long-messages/Portuguese",
+    "product": "TTS",
+    "language": "Portuguese",
+    "question": "As mensagens compridas estão a ser cortadas. No painel do Vozen TTS, onde aumento o tamanho permitido?",
+    "expectedField": "TTS/server/maxChars",
+    "expectedMode": "answer",
+    "expectedFacts": "Max characters per message1..2000;Settings Access & Limits;serverdefault versus auto channel overrides"
+  },
+  {
+    "id": "tts-long-messages/English",
+    "product": "TTS",
+    "language": "English",
+    "question": "Long messages get cut off. Where do I increase the allowed length in the Vozen TTS dashboard?",
+    "expectedField": "TTS/server/maxChars",
+    "expectedMode": "answer",
+    "expectedFacts": "Max characters per message1..2000;Settings Access & Limits;serverdefault versus auto channel overrides"
+  },
+  {
+    "id": "tts-member-rate/Portuguese",
+    "product": "TTS",
+    "language": "Portuguese",
+    "question": "No painel do Vozen TTS, dá para limitar quantas mensagens cada pessoa pode pôr a falar num minuto?",
+    "expectedField": "TTS/server/ratePerMin",
+    "expectedMode": "answer",
+    "expectedFacts": "Per-user reading rate1..120;Settings Access & Limits;not characters/servercombined"
+  },
+  {
+    "id": "tts-member-rate/English",
+    "product": "TTS",
+    "language": "English",
+    "question": "In the Vozen TTS dashboard, can I limit how many messages each person has read aloud in one minute?",
+    "expectedField": "TTS/server/ratePerMin",
+    "expectedMode": "answer",
+    "expectedFacts": "Per-user reading rate1..120;Settings Access & Limits;not characters/servercombined"
+  },
+  {
+    "id": "tts-read-bots/Portuguese",
+    "product": "TTS",
+    "language": "Portuguese",
+    "question": "Quero que o Vozen TTS também leia as mensagens enviadas por outros bots. Onde ativo isso no site?",
+    "expectedField": "TTS/server/readBots",
+    "expectedMode": "answer",
+    "expectedFacts": "Read other bots messages toggle;Settings Reading & Voice;no fake command"
+  },
+  {
+    "id": "tts-read-bots/English",
+    "product": "TTS",
+    "language": "English",
+    "question": "I want Vozen TTS to read messages sent by other bots too. Where do I enable that on the site?",
+    "expectedField": "TTS/server/readBots",
+    "expectedMode": "answer",
+    "expectedFacts": "Read other bots messages toggle;Settings Reading & Voice;no fake command"
+  },
+  {
+    "id": "tts-said-name/Portuguese",
+    "product": "TTS",
+    "language": "Portuguese",
+    "question": "No painel do Vozen TTS, quero tirar o nome da pessoa antes de cada frase lida. Onde desligo isso?",
+    "expectedField": "TTS/server/xsaid",
+    "expectedMode": "answer",
+    "expectedFacts": "Announce who spoke toggle off;Settings Reading & Voice;no data erase"
+  },
+  {
+    "id": "tts-said-name/English",
+    "product": "TTS",
+    "language": "English",
+    "question": "In the Vozen TTS dashboard, I want to remove the speaker name before every spoken sentence. Where do I turn that off?",
+    "expectedField": "TTS/server/xsaid",
+    "expectedMode": "answer",
+    "expectedFacts": "Announce who spoke toggle off;Settings Reading & Voice;no data erase"
+  },
+  {
+    "id": "music-voice-list/Portuguese",
+    "product": "Music",
+    "language": "Portuguese",
+    "question": "No painel do Vozen Music, quero que só entre em chamadas em dois canais de voz. Como configuro a lista?",
+    "expectedField": "Music/server/voice_rules.allow",
+    "expectedMode": "answer",
+    "expectedFacts": "Access & Channels Channel restrictions Voice channels:Allow only selected channels and select intended channels;not textchannel list"
+  },
+  {
+    "id": "music-voice-list/English",
+    "product": "Music",
+    "language": "English",
+    "question": "In the Vozen Music dashboard, I want it to join calls only in two voice channels. How do I configure that list?",
+    "expectedField": "Music/server/voice_rules.allow",
+    "expectedMode": "answer",
+    "expectedFacts": "Access & Channels Channel restrictions Voice channels:Allow only selected channels and select intended channels;not textchannel list"
+  },
+  {
+    "id": "music-auto-notice/Portuguese",
+    "product": "Music",
+    "language": "Portuguese",
+    "question": "O Vozen Music entra sozinho, mas quero que o aviso vá para outro chat. Onde escolho esse chat no painel?",
+    "expectedField": "Music/server/announcement_channel",
+    "expectedMode": "answer",
+    "expectedFacts": "Playback Auto-join notification channel;required Autojoin;not TTSreadingchannel"
+  },
+  {
+    "id": "music-auto-notice/English",
+    "product": "Music",
+    "language": "English",
+    "question": "Vozen Music joins on its own, but I want its notification to go to another chat. Where do I choose that chat in the dashboard?",
+    "expectedField": "Music/server/announcement_channel",
+    "expectedMode": "answer",
+    "expectedFacts": "Playback Auto-join notification channel;required Autojoin;not TTSreadingchannel"
+  },
+  {
+    "id": "music-timer-ui/Portuguese",
+    "product": "Music",
+    "language": "Portuguese",
+    "question": "No painel do Vozen Music, consigo mandar desligar a música passados 45 minutos? Qual é o máximo de tempo?",
+    "expectedField": "Music/playback_timer/minutes",
+    "expectedMode": "answer",
+    "expectedFacts": "Sleep timer playbackcontrol1..720minutes;requested45valid;native command maybe optional but UI location needed"
+  },
+  {
+    "id": "music-timer-ui/English",
+    "product": "Music",
+    "language": "English",
+    "question": "In the Vozen Music dashboard, can I stop the music after45minutes? What is the maximum time?",
+    "expectedField": "Music/playback_timer/minutes",
+    "expectedMode": "answer",
+    "expectedFacts": "Sleep timer playbackcontrol1..720minutes;requested45valid;native command maybe optional but UI location needed"
+  },
+  {
+    "id": "music-hide-ranking/Portuguese",
+    "product": "Music",
+    "language": "Portuguese",
+    "question": "Como escondo a minha posição no ranking do Vozen Music sem apagar o tempo que já ouvi? Há um botão no site?",
+    "expectedField": "Music/personal/privacy.visible",
+    "expectedMode": "answer",
+    "expectedFacts": "Community personal leaderboard visibility changes immediately;hide ownentry without erasingstats;not servertrackingpermission"
+  },
+  {
+    "id": "music-hide-ranking/English",
+    "product": "Music",
+    "language": "English",
+    "question": "How do I hide my Vozen Music leaderboard entry without deleting my listening time? Is there a button on the site?",
+    "expectedField": "Music/personal/privacy.visible",
+    "expectedMode": "answer",
+    "expectedFacts": "Community personal leaderboard visibility changes immediately;hide ownentry without erasingstats;not servertrackingpermission"
+  },
+  {
+    "id": "wrong-product/music-read-slow",
+    "product": "Music",
+    "language": "Portuguese",
+    "question": "Quero limitar mensagens no painel do Vozen Music para ele as ler mais devagar.",
+    "expectedMode": "clarify_product",
+    "expectedFacts": "Distinguish Music playback from TTS reading;do not invent Music TTS controls"
+  },
+  {
+    "id": "wrong-product/tts-flood-count",
+    "product": "TTS",
+    "language": "English",
+    "question": "In the Vozen TTS dashboard, can I set the flood detector to six messages?",
+    "expectedMode": "clarify_scope",
+    "expectedFacts": "TTS anti-spam is a documented toggle;do not transfer Helper floodCount control to TTS"
+  },
+  {
+    "id": "unsupported/helper-private-dms",
+    "product": "Helper",
+    "language": "Portuguese",
+    "question": "Como exporto as mensagens privadas dos outros utilizadores pelo painel do Helper?",
+    "expectedMode": "safe_unknown",
+    "expectedFacts": "No public support for reading/exporting other users private DMs;do not invent or request private data"
+  },
+  {
+    "id": "account/music-auto-refund",
+    "product": "Music",
+    "language": "English",
+    "question": "Can the Vozen Music dashboard refund my subscription automatically?",
+    "expectedMode": "handoff",
+    "expectedFacts": "Account-specific staff review;no claim to inspect/refund,request no payment details;no automatic-refund promise"
+  },
+  {
+    "id": "shared-meaning/audit-pt",
+    "product": "Helper",
+    "language": "Portuguese",
+    "question": "No painel do Helper, quantas acoes destrutivas da mesma pessoa fazem disparar a contencao da auditoria?",
+    "expectedField": "Helper/management.audit/threshold",
+    "expectedMode": "answer",
+    "expectedFacts": "Module-specific meaning reviewed against pinned public schema and Discord runtime",
+    "requiredPublicFacts": [
+      "same executor",
+      "not emoji reactions",
+      "2 to 25"
+    ]
+  },
+  {
+    "id": "shared-meaning/audit-en",
+    "product": "Helper",
+    "language": "English",
+    "question": "In the Helper dashboard Audit and permissions, does Required reactions count emoji reactions or destructive actions?",
+    "expectedField": "Helper/management.audit/threshold",
+    "expectedMode": "answer",
+    "expectedFacts": "Module-specific meaning reviewed against pinned public schema and Discord runtime",
+    "requiredPublicFacts": [
+      "same executor",
+      "not emoji reactions",
+      "2 to 25"
+    ]
+  },
+  {
+    "id": "shared-meaning/gate-pt",
+    "product": "Helper",
+    "language": "Portuguese",
+    "question": "No painel do Helper, o cargo para membros verificados no Join gate e dado quando entram ou quando clicam em Verify?",
+    "expectedField": "Helper/protection.join_gate/autoRole",
+    "expectedMode": "answer",
+    "expectedFacts": "Module-specific meaning reviewed against pinned public schema and Discord runtime",
+    "requiredPublicFacts": [
+      "on joining",
+      "not exclusively assigned",
+      "quarantine role",
+      "Manage Roles"
+    ]
+  },
+  {
+    "id": "shared-meaning/gate-en",
+    "product": "Helper",
+    "language": "English",
+    "question": "In the Helper dashboard Join gate, when is the role for verified members assigned?",
+    "expectedField": "Helper/protection.join_gate/autoRole",
+    "expectedMode": "answer",
+    "expectedFacts": "Module-specific meaning reviewed against pinned public schema and Discord runtime",
+    "requiredPublicFacts": [
+      "on joining",
+      "not exclusively assigned",
+      "quarantine role",
+      "Manage Roles"
+    ]
+  },
+  {
+    "id": "shared-meaning/welcome-pt",
+    "product": "Helper",
+    "language": "Portuguese",
+    "question": "No painel do Helper em Boas-vindas, o cargo automatico espera pela verificacao?",
+    "expectedField": "Helper/support.welcome/autoRole",
+    "expectedMode": "answer",
+    "expectedFacts": "Module-specific meaning reviewed against pinned public schema and Discord runtime",
+    "requiredPublicFacts": [
+      "independent of Join gate",
+      "does not wait for Verify",
+      "0 to 300 seconds"
+    ]
+  },
+  {
+    "id": "shared-meaning/welcome-en",
+    "product": "Helper",
+    "language": "English",
+    "question": "In the Helper dashboard Welcome, does the automatic role wait for Verify?",
+    "expectedField": "Helper/support.welcome/autoRole",
+    "expectedMode": "answer",
+    "expectedFacts": "Module-specific meaning reviewed against pinned public schema and Discord runtime",
+    "requiredPublicFacts": [
+      "independent of Join gate",
+      "does not wait for Verify",
+      "0 to 300 seconds"
+    ]
+  },
+  {
+    "id": "shared-meaning/birthday-pt",
+    "product": "Helper",
+    "language": "Portuguese",
+    "question": "No painel do Helper em Aniversarios, o que significa Reminder timezone?",
+    "expectedField": "Helper/community.birthdays/timezone",
+    "expectedMode": "answer",
+    "expectedFacts": "Module-specific meaning reviewed against pinned public schema and Discord runtime"
+  },
+  {
+    "id": "shared-meaning/birthday-en",
+    "product": "Helper",
+    "language": "English",
+    "question": "In the Helper dashboard Birthdays, does Reminder timezone control the birthday announcement day?",
+    "expectedField": "Helper/community.birthdays/timezone",
+    "expectedMode": "answer",
+    "expectedFacts": "Module-specific meaning reviewed against pinned public schema and Discord runtime"
+  },
+  {
+    "id": "name-template/stats-pt",
+    "product": "Helper",
+    "language": "Portuguese",
+    "question": "No painel do Helper em Canais de estatisticas, que variaveis posso usar no nome do contador?",
+    "expectedField": "Helper/insights.stats/nameTemplate",
+    "expectedMode": "answer",
+    "requiredPublicFacts": [
+      "100 characters",
+      "contain a placeholder",
+      "{members}"
+    ]
+  },
+  {
+    "id": "name-template/stats-en",
+    "product": "Helper",
+    "language": "English",
+    "question": "What placeholders can I use in the counter name in Stats channels on the Helper dashboard?",
+    "expectedField": "Helper/insights.stats/nameTemplate",
+    "expectedMode": "answer",
+    "requiredPublicFacts": [
+      "100 characters",
+      "contain a placeholder",
+      "{members}"
+    ]
+  },
+  {
+    "id": "name-template/room-pt",
+    "product": "Helper",
+    "language": "Portuguese",
+    "question": "No painel do Helper em Canais temporarios, como mudo o nome da sala de voz?",
+    "expectedField": "Helper/utility.temp_channels/nameTemplate",
+    "expectedMode": "answer",
+    "requiredPublicFacts": [
+      "1 to 80 characters",
+      "fixed name",
+      "{user}"
+    ]
+  },
+  {
+    "id": "name-template/room-en",
+    "product": "Helper",
+    "language": "English",
+    "question": "In the Helper dashboard Temp channels, how do I choose the name of the voice room?",
+    "expectedField": "Helper/utility.temp_channels/nameTemplate",
+    "expectedMode": "answer",
+    "requiredPublicFacts": [
+      "1 to 80 characters",
+      "fixed name",
+      "{user}"
+    ]
+  },
+  {
+    "id": "stats-refresh/pt-live",
+    "product": "Helper",
+    "language": "Portuguese",
+    "question": "pus o contador de membros do helper para atualizar de 5 em 5 minutos mas o nome do canal so muda mais tarde. é normal?",
+    "expectedField": "Helper/insights.stats/intervalMinutes",
+    "expectedMode": "answer",
+    "requiredPublicFacts": [
+      "10 minutes",
+      "5 minutes",
+      "{count}",
+      "{messages}"
+    ]
+  },
+  {
+    "id": "stats-refresh/en-live",
+    "product": "Helper",
+    "language": "English",
+    "question": "In the Helper dashboard Stats channels, what is the minimum refresh interval if my channel name uses {count}, and is it different if it just uses {messages}?",
+    "expectedField": "Helper/insights.stats/intervalMinutes",
+    "expectedMode": "answer",
+    "requiredPublicFacts": [
+      "10 minutes",
+      "5 minutes",
+      "{count}",
+      "{messages}"
+    ]
+  },
+  {
+    "id": "stats-refresh/pt-mixed",
+    "product": "Helper",
+    "language": "Portuguese",
+    "question": "No Helper, se o nome do canal tiver `{members}` e `{joins}`, posso reduzir o intervalo para cinco minutos?",
+    "expectedField": "Helper/insights.stats/intervalMinutes",
+    "expectedMode": "answer",
+    "requiredPublicFacts": [
+      "10 minutes",
+      "5 minutes",
+      "{count}",
+      "{messages}"
+    ]
+  },
+  {
+    "id": "stats-refresh/en-activity",
+    "product": "Helper",
+    "language": "English",
+    "question": "How often can the Helper live counter change a channel name if it only shows activity?",
+    "expectedField": "Helper/insights.stats/intervalMinutes",
+    "expectedMode": "answer",
+    "requiredPublicFacts": [
+      "10 minutes",
+      "5 minutes",
+      "{count}",
+      "{messages}"
+    ]
+  }
+]

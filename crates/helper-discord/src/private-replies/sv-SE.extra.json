@@ -19,5 +19,8 @@
   "r_76dcd789bfcb": "Utlottningen hittades inte, pågår fortfarande, håller fortfarande på att tillkännages eller saknar andra deltagare att välja.",
   "r_03bbc7b8b6ed": " {0} sparade roll(er) finns inte längre och togs bort.",
   "r_db9acf706d49": "Karantänen har hävts för <@{0}>. {1} roller har återställts.{2}",
-  "r_1b29f6412df3": "Karantänen delvis återställd för <@{0}>: {1} roller återställda, {2} återstår. Återstående roller är sparade; kontrollera behörigheterna och försök med /unquarantine igen.{3}"
+  "r_1b29f6412df3": "Karantänen delvis återställd för <@{0}>: {1} roller återställda, {2} återstår. Återstående roller är sparade; kontrollera behörigheterna och försök med /unquarantine igen.{3}",
+  "r_11fea246bc0a": "Kontrollpanel: https://vozen.org/panel/helper/#/servers",
+  "r_3cc9795097c1": "Assistenten kunde inte pausas ännu. Klicka på Claim igen.",
+  "r_9547fb59762d": "Ärendet har tilldelats. AI-svaren har pausats för det här ärendet."
 }

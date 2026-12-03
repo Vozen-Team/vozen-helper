@@ -19,5 +19,8 @@
   "r_76dcd789bfcb": "Nie znaleziono losowania, nadal trwa, jest jeszcze ogłaszane lub nie ma innych uczestników do wylosowania.",
   "r_03bbc7b8b6ed": " Zapisane role, które już nie istnieją i zostały pominięte: {0}.",
   "r_db9acf706d49": "Usunięto kwarantannę dla <@{0}>; przywrócono {1} ról.{2}",
-  "r_1b29f6412df3": "Częściowo przywrócono role po kwarantannie dla <@{0}>: przywrócono {1}, pozostało {2}. Pozostałe role są zapisane; sprawdź uprawnienia i ponów /unquarantine.{3}"
+  "r_1b29f6412df3": "Częściowo przywrócono role po kwarantannie dla <@{0}>: przywrócono {1}, pozostało {2}. Pozostałe role są zapisane; sprawdź uprawnienia i ponów /unquarantine.{3}",
+  "r_11fea246bc0a": "Panel: https://vozen.org/panel/helper/#/servers",
+  "r_3cc9795097c1": "Nie udało się jeszcze wstrzymać asystenta. Kliknij ponownie Claim.",
+  "r_9547fb59762d": "Przyjęto zgłoszenie. Odpowiedzi AI zostały wstrzymane w tym zgłoszeniu."
 }

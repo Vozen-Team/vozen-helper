@@ -1,0 +1,33 @@
+#!/bin/bash
+set -euo pipefail
+export PATH=/usr/bin:/bin
+state=/var/lib/vozen-ticket-codex
+codex=/opt/kraken-codex-0.159.1/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex
+
+case "${1:-}" in
+  --device-login) limit=15m; args=(login --device-auth) ;;
+  --login-status) limit=15s; args=(login status) ;;
+  --version) limit=15s; args=(--version) ;;
+  *)
+    limit=45s
+    args=(exec --skip-git-repo-check --ignore-user-config --ignore-rules --ephemeral
+      --sandbox read-only --color never --model gpt-6-luna
+      -c 'service_tier="fast"'
+      -c 'model_reasoning_effort="low"' -c 'web_search="disabled"'
+      -c 'approval_policy="never"' -c 'forced_login_method="chatgpt"'
+      -c 'features.shell_tool=false' -c 'features.apps=false'
+      -c 'features.plugins=false' -c 'features.browser_use=false'
+      -c 'features.computer_use=false' -c 'features.multi_agent=false'
+      -c 'features.image_generation=false' "${1:?Missing support prompt}")
+    ;;
+esac
+
+exec /usr/bin/timeout --kill-after=3s "$limit" /usr/bin/bwrap \
+  --unshare-user --unshare-pid --unshare-ipc --unshare-uts --die-with-parent \
+  --clearenv --setenv HOME /work --setenv CODEX_HOME /session --setenv PATH /bin \
+  --setenv SSL_CERT_FILE /etc/ssl/certs/ca-certificates.crt \
+  --ro-bind "$codex" /bin/codex \
+  --ro-bind /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt \
+  --ro-bind /etc/resolv.conf /etc/resolv.conf --ro-bind /etc/hosts /etc/hosts \
+  --bind "$state" /session --tmpfs /work --tmpfs /tmp --proc /proc --dev /dev \
+  --chdir /work /bin/codex "${args[@]}"
