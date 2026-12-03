@@ -1097,7 +1097,7 @@ fn select(text: &str, product: &str) -> Selection {
             .filter(|f| quoted_fields.iter().any(|q| f.aliases.contains(*q)))
             .collect();
         return match exact.as_slice() {
-            [field] => Selection::Field(*field),
+            [field] => Selection::Field(field),
             _ => Selection::Clarify(exact),
         };
     }
@@ -1623,9 +1623,7 @@ pub(super) fn followup(context: &str, text: &str) -> Option<(&'static str, &'sta
     };
     let matching: Vec<_> = selected
         .into_iter()
-        .filter(|field| {
-            field.source_scope == scope || field.scope_aliases.iter().any(|alias| *alias == text)
-        })
+        .filter(|field| field.source_scope == scope || field.scope_aliases.contains(&text))
         .collect();
     let [field] = matching.as_slice() else {
         return None;

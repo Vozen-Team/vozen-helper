@@ -2046,8 +2046,7 @@ fn tts_music_dashboard_detail(text: &str, product: Option<&str>) -> Option<&'sta
         if let Some(action) =
             dashboard_catalogue::intent_action(&format!("dashboard {text}"), "Music")
                 .filter(|_| !matches(&["plan", "plano", "premium", "plus"]))
-        {
-            if [
+            && [
                 "Music/server/radio_mode",
                 "Music/server/voice_channel",
                 "Music/server/announcements",
@@ -2057,9 +2056,9 @@ fn tts_music_dashboard_detail(text: &str, product: Option<&str>) -> Option<&'sta
             .into_iter()
             .any(|id| {
                 dashboard_catalogue::field_action(id).is_some_and(|(guide, _)| guide == action)
-            }) {
-                return Some(action);
-            }
+            })
+        {
+            return Some(action);
         }
         let channel = matches(&["channel", "channels", "canal", "canais"])
             && matches(&[
@@ -3060,10 +3059,9 @@ fn natural_tts_tools_request(text: &str) -> Option<&'static str> {
         "configuracao guiada",
     ]) {
         "/setup"
-    } else if matches(&["bot statistics"]) && matches(&["admin", "manager", "gestor"]) {
-        "/stats"
-    } else if matches(&["voice reconnects", "reconexões de voz", "reconexoes de voz"])
-        && matches(&["private report", "relatório privado", "relatorio privado"])
+    } else if (matches(&["bot statistics"]) && matches(&["admin", "manager", "gestor"]))
+        || (matches(&["voice reconnects", "reconexões de voz", "reconexoes de voz"])
+            && matches(&["private report", "relatório privado", "relatorio privado"]))
     {
         "/stats"
     } else if matches(&[
@@ -7844,10 +7842,10 @@ fn command_action(text: &str, product: Option<&str>) -> Option<&'static str> {
             );
         }
     }
-    if product == Some("Music") || (product.is_none() && matches_slash_command(text, "/volume")) {
-        if music_volume_read_question(text) {
-            return Some(commands::MUSIC_VOLUME_READ);
-        }
+    if (product == Some("Music") || (product.is_none() && matches_slash_command(text, "/volume")))
+        && music_volume_read_question(text)
+    {
+        return Some(commands::MUSIC_VOLUME_READ);
     }
     if product == Some("Music") || (product.is_none() && matches_slash_command(text, "/sleep")) {
         let remaining_time = matches(&[
@@ -15582,10 +15580,11 @@ fn ticket_topic(
         if let Some(language) = helper_social_first_check_language(&lower) {
             return Some(("helper", reply_language(&lower).or(Some(language))));
         }
-    } else if let Some(language) = helper_social_first_check_language(&lower) {
-        if ticket_product(&lower) == Some("Helper") && reply_language(&lower).is_none() {
-            return Some(("helper", Some(language)));
-        }
+    } else if let Some(language) = helper_social_first_check_language(&lower)
+        && ticket_product(&lower) == Some("Helper")
+        && reply_language(&lower).is_none()
+    {
+        return Some(("helper", Some(language)));
     }
     if current_ticket_product(&lower) == Some("TTS") && tts_spoken_language_action(&lower).is_some()
     {
