@@ -19,5 +19,6 @@
   "r_76dcd789bfcb": "Slosování nebylo nalezeno, stále probíhá, stále se vyhlašuje nebo nemá další účastníky k výběru.",
   "r_03bbc7b8b6ed": " Uložené role, které už neexistují a byly vynechány: {0}.",
   "r_db9acf706d49": "Karanténa uživatele <@{0}> byla zrušena; obnoveno {1} rolí.{2}",
-  "r_1b29f6412df3": "Částečné obnovení po karanténě pro <@{0}>: obnoveno {1} rolí, zbývá {2}. Zbývající role jsou uložené; zkontrolujte oprávnění a zkuste znovu /unquarantine.{3}"
+  "r_1b29f6412df3": "Částečné obnovení po karanténě pro <@{0}>: obnoveno {1} rolí, zbývá {2}. Zbývající role jsou uložené; zkontrolujte oprávnění a zkuste znovu /unquarantine.{3}",
+  "r_e27834163495": "Aktivovat Premium na tomto serveru"
 }

@@ -19,5 +19,6 @@
   "r_76dcd789bfcb": "Weggeefactie niet gevonden, nog actief, wordt nog aangekondigd of heeft geen andere deelnemers om te kiezen.",
   "r_03bbc7b8b6ed": " {0} opgeslagen rol(len) bestaan niet meer en zijn weggelaten.",
   "r_db9acf706d49": "Quarantaine opgeheven voor <@{0}>; {1} rollen hersteld.{2}",
-  "r_1b29f6412df3": "Rollen na quarantaine gedeeltelijk hersteld voor <@{0}>: {1} rollen hersteld, {2} nog in afwachting. Openstaande rollen zijn opgeslagen; controleer de machtigingen en probeer /unquarantine opnieuw.{3}"
+  "r_1b29f6412df3": "Rollen na quarantaine gedeeltelijk hersteld voor <@{0}>: {1} rollen hersteld, {2} nog in afwachting. Openstaande rollen zijn opgeslagen; controleer de machtigingen en probeer /unquarantine opnieuw.{3}",
+  "r_e27834163495": "Premium activeren op deze server"
 }

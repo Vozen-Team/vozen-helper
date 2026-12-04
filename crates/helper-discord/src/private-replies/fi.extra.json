@@ -19,5 +19,6 @@
   "r_76dcd789bfcb": "Arvontaa ei löytynyt, se on yhä käynnissä, sitä julkistetaan vielä tai siinä ei ole muita valittavia osallistujia.",
   "r_03bbc7b8b6ed": " Tallennettuja rooleja, joita ei enää ole, poistettiin: {0}.",
   "r_db9acf706d49": "Käyttäjän <@{0}> karanteeni poistettiin; {1} roolia palautettiin.{2}",
-  "r_1b29f6412df3": "Karanteeni palautettiin osittain käyttäjälle <@{0}>: {1} roolia palautettiin, {2} on kesken. Kesken olevat roolit on tallennettu; tarkista käyttöoikeudet ja yritä /unquarantine uudelleen.{3}"
+  "r_1b29f6412df3": "Karanteeni palautettiin osittain käyttäjälle <@{0}>: {1} roolia palautettiin, {2} on kesken. Kesken olevat roolit on tallennettu; tarkista käyttöoikeudet ja yritä /unquarantine uudelleen.{3}",
+  "r_e27834163495": "Aktivoi Premium tällä palvelimella"
 }

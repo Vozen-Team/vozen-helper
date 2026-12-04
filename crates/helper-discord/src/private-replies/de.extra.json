@@ -19,5 +19,6 @@
   "r_76dcd789bfcb": "Verlosung nicht gefunden, noch aktiv, wird noch angekündigt oder hat keine weiteren Teilnehmer zur Auswahl.",
   "r_03bbc7b8b6ed": " {0} gespeicherte Rolle(n) existieren nicht mehr und wurden entfernt.",
   "r_db9acf706d49": "Quarantäne für <@{0}> aufgehoben; {1} Rollen wiederhergestellt.{2}",
-  "r_1b29f6412df3": "Rollen nach Quarantäne für <@{0}> teilweise wiederhergestellt: {1} Rollen wiederhergestellt, {2} noch ausstehend. Ausstehende Rollen sind gespeichert; prüfe Berechtigungen und versuche /unquarantine erneut.{3}"
+  "r_1b29f6412df3": "Rollen nach Quarantäne für <@{0}> teilweise wiederhergestellt: {1} Rollen wiederhergestellt, {2} noch ausstehend. Ausstehende Rollen sind gespeichert; prüfe Berechtigungen und versuche /unquarantine erneut.{3}",
+  "r_e27834163495": "Premium auf diesem Server aktivieren"
 }
