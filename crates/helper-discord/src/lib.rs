@@ -797,6 +797,14 @@ impl EventHandler for Handler {
             CreateCommand::new("status").description("Show Helper setup and health status"),
             CreateCommand::new("dashboard").description("Open the Helper dashboard"),
             CreateCommand::new("plan").description("Show the active Vozen plan"),
+            CreateCommand::new("premium")
+                .description("Manage Vozen Premium on this server")
+                .default_member_permissions(Permissions::MANAGE_GUILD)
+                .add_option(CreateCommandOption::new(
+                    serenity::all::CommandOptionType::SubCommand,
+                    "activate",
+                    "Activate Vozen Premium on this server",
+                )),
             member_privacy::privacy_command(),
             CreateCommand::new("permissions").description("Show the Helper Permission Passport"),
             CreateCommand::new("cases").description("List recent moderation cases"),
@@ -6850,6 +6858,28 @@ impl Handler {
                 )
             }
             "dashboard" => "Dashboard: https://vozen.org/panel/helper/#/servers".to_string(),
+            "premium" => {
+                let Some(guild_id) = command.guild_id else {
+                    return respond(ctx, command, "This command can only be used in a server.")
+                        .await;
+                };
+                if !command
+                    .data
+                    .options
+                    .first()
+                    .is_some_and(|option| option.name == "activate")
+                {
+                    return respond(ctx, command, "Unable to complete this action.").await;
+                }
+                let label =
+                    private_replies::text(&command.locale, "Activate Premium on this server");
+                return respond_raw(
+                    ctx,
+                    command,
+                    &format!("[{label}](https://vozen.org/account/?premium-server={guild_id})"),
+                )
+                .await;
+            }
             "plan" => {
                 if let Some(client) = &self.entitlements {
                     match client
@@ -13570,7 +13600,7 @@ fn required_permission(command: &str) -> Option<Permissions> {
         "purge" => Some(Permissions::MANAGE_MESSAGES),
         "ticket-panel" | "ticket-config" | "ticket-update" => Some(Permissions::MANAGE_CHANNELS),
         "slowmode" | "lockdown" | "unlock" => Some(Permissions::MANAGE_CHANNELS),
-        "setup" | "verify-panel" | "language" => Some(Permissions::MANAGE_GUILD),
+        "setup" | "verify-panel" | "language" | "premium" => Some(Permissions::MANAGE_GUILD),
         "rolepanel" => Some(Permissions::MANAGE_ROLES),
         "join-gate" => Some(Permissions::MANAGE_ROLES),
         "anti-raid" => Some(Permissions::MANAGE_GUILD),

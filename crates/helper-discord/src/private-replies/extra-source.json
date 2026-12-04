@@ -23,5 +23,6 @@
   "r_11fea246bc0a": "Dashboard: https://vozen.org/panel/helper/#/servers",
   "r_3cc9795097c1": "Could not pause the assistant yet. Please try Claim again.",
   "r_9547fb59762d": "Ticket claimed. AI replies are paused for this ticket.",
-  "r_568c2018ea2d": "Ticket claimed, but channel announcement failed"
+  "r_568c2018ea2d": "Ticket claimed, but channel announcement failed",
+  "r_e27834163495": "Activate Premium on this server"
 }
