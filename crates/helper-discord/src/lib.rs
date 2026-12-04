@@ -6675,13 +6675,9 @@ impl Handler {
                     return respond(ctx, command, "This command can only be used in a server.").await;
                 };
                 if !command.data.options.first().is_some_and(|option| option.name == "activate") {
-                    return respond(ctx, command, "Use /premium activate.").await;
+                    return respond(ctx, command, "Unable to complete this action.").await;
                 }
-                let label = if command.locale.starts_with("pt") {
-                    "Ativar Premium neste servidor"
-                } else {
-                    "Activate Premium on this server"
-                };
+                let label = private_replies::text(&command.locale, "Activate Premium on this server");
                 return respond_raw(ctx, command, &format!(
                     "[{label}](https://vozen.org/account/?premium-server={guild_id})"
                 )).await;
