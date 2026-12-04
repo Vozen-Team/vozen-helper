@@ -720,6 +720,14 @@ impl EventHandler for Handler {
             CreateCommand::new("status").description("Show Helper setup and health status"),
             CreateCommand::new("dashboard").description("Open the Helper dashboard"),
             CreateCommand::new("plan").description("Show the active Vozen plan"),
+            CreateCommand::new("premium")
+                .description("Manage Vozen Premium on this server")
+                .default_member_permissions(Permissions::MANAGE_GUILD)
+                .add_option(CreateCommandOption::new(
+                    serenity::all::CommandOptionType::SubCommand,
+                    "activate",
+                    "Activate Vozen Premium on this server",
+                )),
             CreateCommand::new("privacy")
                 .description("Request your Helper data or erase voluntary data")
                 .add_option(CreateCommandOption::new(
@@ -6662,6 +6670,22 @@ impl Handler {
                 format!("Setup: **{}** · Modules: **{}** · Guild isolation enabled · Privacy export/delete available", private_replies::system_word(if setup { "complete" } else { "pending" }), if configured.is_empty() { private_replies::system_word("none") } else { configured.join(", ") })
             }
             "dashboard" => "Dashboard: https://helper.vozen.org (the endpoint remains disabled until the approved rollout).".to_string(),
+            "premium" => {
+                let Some(guild_id) = command.guild_id else {
+                    return respond(ctx, command, "This command can only be used in a server.").await;
+                };
+                if !command.data.options.first().is_some_and(|option| option.name == "activate") {
+                    return respond(ctx, command, "Use /premium activate.").await;
+                }
+                let label = if command.locale.starts_with("pt") {
+                    "Ativar Premium neste servidor"
+                } else {
+                    "Activate Premium on this server"
+                };
+                return respond_raw(ctx, command, &format!(
+                    "[{label}](https://vozen.org/account/?premium-server={guild_id})"
+                )).await;
+            }
             "plan" => {
                 if let Some(client) = &self.entitlements {
                     match client.resolve(&command.user.id.to_string(), command.guild_id.map(|id| id.to_string()).as_deref()).await {
@@ -11928,7 +11952,7 @@ fn required_permission(command: &str) -> Option<Permissions> {
         "purge" => Some(Permissions::MANAGE_MESSAGES),
         "ticket-panel" | "ticket-config" | "ticket-update" => Some(Permissions::MANAGE_CHANNELS),
         "slowmode" | "lockdown" | "unlock" => Some(Permissions::MANAGE_CHANNELS),
-        "setup" | "verify-panel" | "language" => Some(Permissions::MANAGE_GUILD),
+        "setup" | "verify-panel" | "language" | "premium" => Some(Permissions::MANAGE_GUILD),
         "rolepanel" => Some(Permissions::MANAGE_ROLES),
         "join-gate" => Some(Permissions::MANAGE_ROLES),
         "anti-raid" => Some(Permissions::MANAGE_GUILD),
